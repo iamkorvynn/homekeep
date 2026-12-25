@@ -14,6 +14,9 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/project.dart';
+import '../domain/logic/project_calculator.dart';
+import '../data/project_repository.dart';
 import '../domain/models/expiring_document.dart';
 import '../domain/logic/document_expiry_calculator.dart';
 import '../data/document_expiry_repository.dart';
@@ -60,6 +63,8 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<ProjectRecord> _projects = const [];
+  List<ProjectTaskRecord> _projectTasks = const [];
   List<ExpiringDocumentRecord> _expiringDocuments = const [];
   List<SafetyCheckRecord> _safetyChecks = const [];
   List<InspectionRecord> _inspections = const [];
@@ -172,6 +177,18 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchProjects().listen((data) {
+        _projects = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
+      repository.watchProjectTasks().listen((data) {
+        _projectTasks = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -203,6 +220,12 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<ProjectRecord> get projects => _projects;
+  List<ProjectTaskRecord> get projectTasks => _projectTasks;
+
+  List<ProjectSummary> get projectSummaries =>
+      ProjectCalculator.ranked(_projects, _projectTasks);
+
   List<ExpiringDocumentRecord> get expiringDocuments => _expiringDocuments;
 
   int get documentAttentionCount =>
@@ -571,6 +594,25 @@ class HomeKeepController extends ChangeNotifier {
 
   Future<void> deleteExpiringDocument(int id) =>
       repository.deleteExpiringDocument(id);
+
+  Future<int> createProject(ProjectDraft draft) =>
+      repository.createProject(draft);
+
+  Future<void> updateProject(int id, ProjectDraft draft) =>
+      repository.updateProject(id, draft);
+
+  Future<void> deleteProject(int id) => repository.deleteProject(id);
+
+  Future<int> createProjectTask(ProjectTaskDraft draft) =>
+      repository.createProjectTask(draft);
+
+  Future<void> updateProjectTask(int id, ProjectTaskDraft draft) =>
+      repository.updateProjectTask(id, draft);
+
+  Future<void> setProjectTaskDone(int id, {required bool done}) =>
+      repository.setProjectTaskDone(id, done: done);
+
+  Future<void> deleteProjectTask(int id) => repository.deleteProjectTask(id);
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
