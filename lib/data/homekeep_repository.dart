@@ -130,7 +130,7 @@ class ItemDocumentDraft {
 ///   `wasSkipped = true` so the skip is auditable and undoable.
 class HomeKeepRepository {
   HomeKeepRepository(this.db, {DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+    : _clock = clock ?? DateTime.now;
 
   final HomeKeepDatabase db;
   final DateTime Function() _clock;
@@ -158,29 +158,27 @@ class HomeKeepRepository {
           .map((rows) => rows.map(_mapTask).toList());
 
   Stream<List<ServiceLogRecord>> watchServiceLogs() =>
-      (db.select(db.serviceLogs)
-            ..orderBy([
-              (t) => OrderingTerm.desc(t.performedAt),
-              (t) => OrderingTerm.desc(t.id),
-            ]))
+      (db.select(db.serviceLogs)..orderBy([
+            (t) => OrderingTerm.desc(t.performedAt),
+            (t) => OrderingTerm.desc(t.id),
+          ]))
           .watch()
           .map((rows) => rows.map(_mapServiceLog).toList());
 
   Stream<List<ItemDocumentRecord>> watchDocuments() =>
-      (db.select(db.itemDocuments)
-            ..orderBy([
-              (t) => OrderingTerm.desc(t.date),
-              (t) => OrderingTerm.desc(t.id),
-            ]))
+      (db.select(db.itemDocuments)..orderBy([
+            (t) => OrderingTerm.desc(t.date),
+            (t) => OrderingTerm.desc(t.id),
+          ]))
           .watch()
           .map((rows) => rows.map(_mapDocument).toList());
 
   Stream<UserPreferences> watchSettings() =>
-      (db.select(db.appSettings)..where((t) => t.id.equals(1)))
-          .watchSingleOrNull()
-          .map(
-            (row) => row == null ? const UserPreferences() : _mapSettings(row),
-          );
+      (db.select(
+        db.appSettings,
+      )..where((t) => t.id.equals(1))).watchSingleOrNull().map(
+        (row) => row == null ? const UserPreferences() : _mapSettings(row),
+      );
 
   // ---------------------------------------------------------------------------
   // Rooms CRUD
@@ -188,7 +186,9 @@ class HomeKeepRepository {
 
   Future<int> createRoom(RoomDraft draft) async {
     final now = _now;
-    return db.into(db.rooms).insert(
+    return db
+        .into(db.rooms)
+        .insert(
           RoomsCompanion.insert(
             name: draft.name.trim(),
             iconKey: Value(draft.iconKey.storageKey),
@@ -221,14 +221,17 @@ class HomeKeepRepository {
   // ---------------------------------------------------------------------------
 
   Future<HomeItemRecord?> getItemById(int id) async {
-    final row = await (db.select(db.homeItems)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (db.select(
+      db.homeItems,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : _mapItem(row);
   }
 
   Future<int> createItem(HomeItemDraft draft) async {
     final now = _now;
-    return db.into(db.homeItems).insert(
+    return db
+        .into(db.homeItems)
+        .insert(
           HomeItemsCompanion.insert(
             name: draft.name.trim(),
             roomId: Value(draft.roomId),
@@ -286,10 +289,7 @@ class HomeKeepRepository {
 
   Future<void> setItemArchived(int itemId, {required bool archived}) async {
     await (db.update(db.homeItems)..where((t) => t.id.equals(itemId))).write(
-      HomeItemsCompanion(
-        isArchived: Value(archived),
-        updatedAt: Value(_now),
-      ),
+      HomeItemsCompanion(isArchived: Value(archived), updatedAt: Value(_now)),
     );
   }
 
@@ -299,20 +299,20 @@ class HomeKeepRepository {
 
   /// Captures a single item and its dependent records for undo after deletion.
   Future<HomeKeepBackup?> snapshotSingleItem(int itemId) async {
-    final itemRow = await (db.select(db.homeItems)
-          ..where((t) => t.id.equals(itemId)))
-        .getSingleOrNull();
+    final itemRow = await (db.select(
+      db.homeItems,
+    )..where((t) => t.id.equals(itemId))).getSingleOrNull();
     if (itemRow == null) return null;
 
-    final taskRows = await (db.select(db.maintenanceTasks)
-          ..where((t) => t.itemId.equals(itemId)))
-        .get();
-    final logRows = await (db.select(db.serviceLogs)
-          ..where((t) => t.itemId.equals(itemId)))
-        .get();
-    final docRows = await (db.select(db.itemDocuments)
-          ..where((t) => t.itemId.equals(itemId)))
-        .get();
+    final taskRows = await (db.select(
+      db.maintenanceTasks,
+    )..where((t) => t.itemId.equals(itemId))).get();
+    final logRows = await (db.select(
+      db.serviceLogs,
+    )..where((t) => t.itemId.equals(itemId))).get();
+    final docRows = await (db.select(
+      db.itemDocuments,
+    )..where((t) => t.itemId.equals(itemId))).get();
 
     return HomeKeepBackup(
       exportedAt: _now,
@@ -328,15 +328,18 @@ class HomeKeepRepository {
   Future<void> restoreItemSnapshot(HomeKeepBackup snapshot) async {
     await db.transaction(() async {
       // Ensure referenced room still exists; fall back to unassigned if deleted.
-      final existingRoomIds =
-          (await db.select(db.rooms).get()).map((r) => r.id).toSet();
+      final existingRoomIds = (await db.select(db.rooms).get())
+          .map((r) => r.id)
+          .toSet();
 
       for (final i in snapshot.items) {
         final safeRoomId =
             i.roomId != null && existingRoomIds.contains(i.roomId)
-                ? i.roomId
-                : null;
-        await db.into(db.homeItems).insert(
+            ? i.roomId
+            : null;
+        await db
+            .into(db.homeItems)
+            .insert(
               HomeItemsCompanion.insert(
                 id: Value(i.id),
                 name: i.name,
@@ -360,9 +363,11 @@ class HomeKeepRepository {
       for (final t in snapshot.tasks) {
         final safeRoomId =
             t.roomId != null && existingRoomIds.contains(t.roomId)
-                ? t.roomId
-                : null;
-        await db.into(db.maintenanceTasks).insert(
+            ? t.roomId
+            : null;
+        await db
+            .into(db.maintenanceTasks)
+            .insert(
               MaintenanceTasksCompanion.insert(
                 id: Value(t.id),
                 itemId: Value(t.itemId),
@@ -382,9 +387,11 @@ class HomeKeepRepository {
       for (final l in snapshot.serviceLogs) {
         final safeRoomId =
             l.roomId != null && existingRoomIds.contains(l.roomId)
-                ? l.roomId
-                : null;
-        await db.into(db.serviceLogs).insert(
+            ? l.roomId
+            : null;
+        await db
+            .into(db.serviceLogs)
+            .insert(
               ServiceLogsCompanion.insert(
                 id: Value(l.id),
                 itemId: Value(l.itemId),
@@ -405,7 +412,9 @@ class HomeKeepRepository {
             );
       }
       for (final d in snapshot.documents) {
-        await db.into(db.itemDocuments).insert(
+        await db
+            .into(db.itemDocuments)
+            .insert(
               ItemDocumentsCompanion.insert(
                 id: Value(d.id),
                 itemId: d.itemId,
@@ -429,7 +438,9 @@ class HomeKeepRepository {
   Future<int> createTask(MaintenanceTaskDraft draft) async {
     final start = HomeDateUtils.dateOnly(draft.startDate);
     final nextDue = HomeDateUtils.dateOnly(draft.nextDueAt ?? start);
-    return db.into(db.maintenanceTasks).insert(
+    return db
+        .into(db.maintenanceTasks)
+        .insert(
           MaintenanceTasksCompanion.insert(
             itemId: Value(draft.itemId),
             roomId: Value(draft.roomId),
@@ -446,8 +457,9 @@ class HomeKeepRepository {
   Future<void> updateTask(int taskId, MaintenanceTaskDraft draft) async {
     final start = HomeDateUtils.dateOnly(draft.startDate);
     final nextDue = HomeDateUtils.dateOnly(draft.nextDueAt ?? start);
-    await (db.update(db.maintenanceTasks)..where((t) => t.id.equals(taskId)))
-        .write(
+    await (db.update(
+      db.maintenanceTasks,
+    )..where((t) => t.id.equals(taskId))).write(
       MaintenanceTasksCompanion(
         itemId: Value(draft.itemId),
         roomId: Value(draft.roomId),
@@ -463,8 +475,9 @@ class HomeKeepRepository {
   }
 
   Future<void> deleteTask(int taskId) async {
-    await (db.delete(db.maintenanceTasks)..where((t) => t.id.equals(taskId)))
-        .go();
+    await (db.delete(
+      db.maintenanceTasks,
+    )..where((t) => t.id.equals(taskId))).go();
   }
 
   /// Completes a task atomically: writes an undoable [ServiceLogRecord],
@@ -478,9 +491,9 @@ class HomeKeepRepository {
   }) async {
     final when = performedAt ?? _now;
     return db.transaction(() async {
-      final task = await (db.select(db.maintenanceTasks)
-            ..where((t) => t.id.equals(taskId)))
-          .getSingleOrNull();
+      final task = await (db.select(
+        db.maintenanceTasks,
+      )..where((t) => t.id.equals(taskId))).getSingleOrNull();
       if (task == null) {
         throw StateError('Maintenance task $taskId not found.');
       }
@@ -490,7 +503,9 @@ class HomeKeepRepository {
         intervalDays: task.intervalDays,
       );
 
-      final logId = await db.into(db.serviceLogs).insert(
+      final logId = await db
+          .into(db.serviceLogs)
+          .insert(
             ServiceLogsCompanion.insert(
               itemId: Value(task.itemId),
               taskId: Value(task.id),
@@ -508,8 +523,9 @@ class HomeKeepRepository {
             ),
           );
 
-      await (db.update(db.maintenanceTasks)..where((t) => t.id.equals(taskId)))
-          .write(
+      await (db.update(
+        db.maintenanceTasks,
+      )..where((t) => t.id.equals(taskId))).write(
         MaintenanceTasksCompanion(
           lastCompletedAt: Value(when),
           nextDueAt: Value(nextDue),
@@ -530,9 +546,9 @@ class HomeKeepRepository {
   }) async {
     final when = performedAt ?? _now;
     return db.transaction(() async {
-      final task = await (db.select(db.maintenanceTasks)
-            ..where((t) => t.id.equals(taskId)))
-          .getSingleOrNull();
+      final task = await (db.select(
+        db.maintenanceTasks,
+      )..where((t) => t.id.equals(taskId))).getSingleOrNull();
       if (task == null) {
         throw StateError('Maintenance task $taskId not found.');
       }
@@ -543,7 +559,9 @@ class HomeKeepRepository {
         now: when,
       );
 
-      final logId = await db.into(db.serviceLogs).insert(
+      final logId = await db
+          .into(db.serviceLogs)
+          .insert(
             ServiceLogsCompanion.insert(
               itemId: Value(task.itemId),
               taskId: Value(task.id),
@@ -559,8 +577,9 @@ class HomeKeepRepository {
             ),
           );
 
-      await (db.update(db.maintenanceTasks)..where((t) => t.id.equals(taskId)))
-          .write(
+      await (db.update(
+        db.maintenanceTasks,
+      )..where((t) => t.id.equals(taskId))).write(
         MaintenanceTasksCompanion(
           nextDueAt: Value(nextDue),
           snoozedUntil: const Value(null),
@@ -572,14 +591,11 @@ class HomeKeepRepository {
   }
 
   /// Snoozes a task forward by [days] without logging completion.
-  Future<void> snoozeTask({
-    required int taskId,
-    required int days,
-  }) async {
+  Future<void> snoozeTask({required int taskId, required int days}) async {
     await db.transaction(() async {
-      final task = await (db.select(db.maintenanceTasks)
-            ..where((t) => t.id.equals(taskId)))
-          .getSingleOrNull();
+      final task = await (db.select(
+        db.maintenanceTasks,
+      )..where((t) => t.id.equals(taskId))).getSingleOrNull();
       if (task == null) {
         throw StateError('Maintenance task $taskId not found.');
       }
@@ -591,9 +607,7 @@ class HomeKeepRepository {
       );
 
       await (db.update(db.maintenanceTasks)..where((t) => t.id.equals(taskId)))
-          .write(
-        MaintenanceTasksCompanion(snoozedUntil: Value(until)),
-      );
+          .write(MaintenanceTasksCompanion(snoozedUntil: Value(until)));
     });
   }
 
@@ -602,7 +616,9 @@ class HomeKeepRepository {
   // ---------------------------------------------------------------------------
 
   Future<int> createServiceLog(ServiceLogDraft draft) async {
-    return db.into(db.serviceLogs).insert(
+    return db
+        .into(db.serviceLogs)
+        .insert(
           ServiceLogsCompanion.insert(
             itemId: Value(draft.itemId),
             roomId: Value(draft.roomId),
@@ -636,15 +652,15 @@ class HomeKeepRepository {
   /// restores that task's prior due state inside the same transaction.
   Future<bool> undoServiceLog(int logId) async {
     return db.transaction(() async {
-      final log = await (db.select(db.serviceLogs)
-            ..where((t) => t.id.equals(logId)))
-          .getSingleOrNull();
+      final log = await (db.select(
+        db.serviceLogs,
+      )..where((t) => t.id.equals(logId))).getSingleOrNull();
       if (log == null) return false;
 
       if (log.taskId != null && log.previousDueAt != null) {
-        await (db.update(db.maintenanceTasks)
-              ..where((t) => t.id.equals(log.taskId!)))
-            .write(
+        await (db.update(
+          db.maintenanceTasks,
+        )..where((t) => t.id.equals(log.taskId!))).write(
           MaintenanceTasksCompanion(
             nextDueAt: Value(log.previousDueAt!),
             lastCompletedAt: Value(log.previousLastCompletedAt),
@@ -663,7 +679,9 @@ class HomeKeepRepository {
   // ---------------------------------------------------------------------------
 
   Future<int> createDocument(ItemDocumentDraft draft) async {
-    return db.into(db.itemDocuments).insert(
+    return db
+        .into(db.itemDocuments)
+        .insert(
           ItemDocumentsCompanion.insert(
             itemId: draft.itemId,
             title: draft.title.trim(),
@@ -685,19 +703,28 @@ class HomeKeepRepository {
   // ---------------------------------------------------------------------------
 
   Future<UserPreferences> getSettings() async {
-    final row = await (db.select(db.appSettings)..where((t) => t.id.equals(1)))
-        .getSingleOrNull();
+    final row = await (db.select(
+      db.appSettings,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
     return row == null ? const UserPreferences() : _mapSettings(row);
   }
 
   Future<void> updateSettings(UserPreferences prefs) async {
-    await db.into(db.appSettings).insert(
+    await db
+        .into(db.appSettings)
+        .insert(
           AppSettingsCompanion.insert(
             id: const Value(1),
             themeMode: Value(prefs.themeMode.storageKey),
             currency: Value(prefs.currency.storageKey),
             notificationsEnabled: Value(prefs.notificationsEnabled),
             onboardingCompleted: Value(prefs.onboardingCompleted),
+            digestEnabled: Value(prefs.digestEnabled),
+            digestHour: Value(prefs.digestHour),
+            quietStartHour: Value(prefs.quietStartHour),
+            quietEndHour: Value(prefs.quietEndHour),
+            reduceMotion: Value(prefs.reduceMotion),
+            largeText: Value(prefs.largeText),
           ),
           mode: InsertMode.insertOrReplace,
         );
@@ -735,20 +762,33 @@ class HomeKeepRepository {
     await db.transaction(() async {
       await _clearAllRecordsInsideTransaction();
 
-      await db.into(db.appSettings).insert(
+      await db
+          .into(db.appSettings)
+          .insert(
             AppSettingsCompanion.insert(
               id: const Value(1),
               themeMode: Value(backup.preferences.themeMode.storageKey),
               currency: Value(backup.preferences.currency.storageKey),
-              notificationsEnabled:
-                  Value(backup.preferences.notificationsEnabled),
-              onboardingCompleted: Value(backup.preferences.onboardingCompleted),
+              notificationsEnabled: Value(
+                backup.preferences.notificationsEnabled,
+              ),
+              onboardingCompleted: Value(
+                backup.preferences.onboardingCompleted,
+              ),
+              digestEnabled: Value(backup.preferences.digestEnabled),
+              digestHour: Value(backup.preferences.digestHour),
+              quietStartHour: Value(backup.preferences.quietStartHour),
+              quietEndHour: Value(backup.preferences.quietEndHour),
+              reduceMotion: Value(backup.preferences.reduceMotion),
+              largeText: Value(backup.preferences.largeText),
             ),
             mode: InsertMode.insertOrReplace,
           );
 
       for (final r in backup.rooms) {
-        await db.into(db.rooms).insert(
+        await db
+            .into(db.rooms)
+            .insert(
               RoomsCompanion.insert(
                 id: Value(r.id),
                 name: r.name,
@@ -761,7 +801,9 @@ class HomeKeepRepository {
       }
 
       for (final i in backup.items) {
-        await db.into(db.homeItems).insert(
+        await db
+            .into(db.homeItems)
+            .insert(
               HomeItemsCompanion.insert(
                 id: Value(i.id),
                 name: i.name,
@@ -783,7 +825,9 @@ class HomeKeepRepository {
       }
 
       for (final t in backup.tasks) {
-        await db.into(db.maintenanceTasks).insert(
+        await db
+            .into(db.maintenanceTasks)
+            .insert(
               MaintenanceTasksCompanion.insert(
                 id: Value(t.id),
                 itemId: Value(t.itemId),
@@ -801,7 +845,9 @@ class HomeKeepRepository {
       }
 
       for (final l in backup.serviceLogs) {
-        await db.into(db.serviceLogs).insert(
+        await db
+            .into(db.serviceLogs)
+            .insert(
               ServiceLogsCompanion.insert(
                 id: Value(l.id),
                 itemId: Value(l.itemId),
@@ -822,7 +868,9 @@ class HomeKeepRepository {
       }
 
       for (final d in backup.documents) {
-        await db.into(db.itemDocuments).insert(
+        await db
+            .into(db.itemDocuments)
+            .insert(
               ItemDocumentsCompanion.insert(
                 id: Value(d.id),
                 itemId: d.itemId,
@@ -871,31 +919,31 @@ class HomeKeepRepository {
   }
 
   static RoomRecord _mapRoom(Room row) => RoomRecord(
-        id: row.id,
-        name: row.name,
-        iconKey: RoomIconKey.fromStorage(row.iconKey),
-        notes: row.notes,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
-      );
+    id: row.id,
+    name: row.name,
+    iconKey: RoomIconKey.fromStorage(row.iconKey),
+    notes: row.notes,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
 
   static HomeItemRecord _mapItem(HomeItem row) => HomeItemRecord(
-        id: row.id,
-        name: row.name,
-        roomId: row.roomId,
-        category: ItemCategory.fromStorage(row.category),
-        brand: row.brand,
-        model: row.model,
-        serialNumber: row.serialNumber,
-        purchaseDate: row.purchaseDate,
-        purchasePrice: row.purchasePrice,
-        warrantyExpiryDate: row.warrantyExpiryDate,
-        photoPath: row.photoPath,
-        notes: row.notes,
-        isArchived: row.isArchived,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
-      );
+    id: row.id,
+    name: row.name,
+    roomId: row.roomId,
+    category: ItemCategory.fromStorage(row.category),
+    brand: row.brand,
+    model: row.model,
+    serialNumber: row.serialNumber,
+    purchaseDate: row.purchaseDate,
+    purchasePrice: row.purchasePrice,
+    warrantyExpiryDate: row.warrantyExpiryDate,
+    photoPath: row.photoPath,
+    notes: row.notes,
+    isArchived: row.isArchived,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
 
   static MaintenanceTaskRecord _mapTask(MaintenanceTask row) =>
       MaintenanceTaskRecord(
@@ -913,23 +961,24 @@ class HomeKeepRepository {
       );
 
   static ServiceLogRecord _mapServiceLog(ServiceLog row) => ServiceLogRecord(
-        id: row.id,
-        itemId: row.itemId,
-        taskId: row.taskId,
-        roomId: row.roomId,
-        title: row.title,
-        serviceType: ServiceType.fromStorage(row.serviceType),
-        performedAt: row.performedAt,
-        cost: row.cost,
-        provider: row.provider,
-        notes: row.notes,
-        wasSkipped: row.wasSkipped,
-        previousDueAt: row.previousDueAt,
-        previousLastCompletedAt: row.previousLastCompletedAt,
-        previousSnoozedUntil: row.previousSnoozedUntil,
-      );
+    id: row.id,
+    itemId: row.itemId,
+    taskId: row.taskId,
+    roomId: row.roomId,
+    title: row.title,
+    serviceType: ServiceType.fromStorage(row.serviceType),
+    performedAt: row.performedAt,
+    cost: row.cost,
+    provider: row.provider,
+    notes: row.notes,
+    wasSkipped: row.wasSkipped,
+    previousDueAt: row.previousDueAt,
+    previousLastCompletedAt: row.previousLastCompletedAt,
+    previousSnoozedUntil: row.previousSnoozedUntil,
+  );
 
-  static ItemDocumentRecord _mapDocument(ItemDocument row) => ItemDocumentRecord(
+  static ItemDocumentRecord _mapDocument(ItemDocument row) =>
+      ItemDocumentRecord(
         id: row.id,
         itemId: row.itemId,
         title: row.title,
@@ -941,9 +990,15 @@ class HomeKeepRepository {
       );
 
   static UserPreferences _mapSettings(AppSetting row) => UserPreferences(
-        themeMode: AppThemeChoice.fromStorage(row.themeMode),
-        currency: CurrencyChoice.fromStorage(row.currency),
-        notificationsEnabled: row.notificationsEnabled,
-        onboardingCompleted: row.onboardingCompleted,
-      );
+    themeMode: AppThemeChoice.fromStorage(row.themeMode),
+    currency: CurrencyChoice.fromStorage(row.currency),
+    notificationsEnabled: row.notificationsEnabled,
+    onboardingCompleted: row.onboardingCompleted,
+    digestEnabled: row.digestEnabled,
+    digestHour: row.digestHour,
+    quietStartHour: row.quietStartHour,
+    quietEndHour: row.quietEndHour,
+    reduceMotion: row.reduceMotion,
+    largeText: row.largeText,
+  );
 }
