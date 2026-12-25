@@ -159,6 +159,99 @@ class Consumables extends Table {
   DateTimeColumn get updatedAt => dateTime()();
 }
 
+
+/// Contractor / service provider directory entries.
+@TableIndex(name: 'idx_contractors_name', columns: {#name})
+@TableIndex(name: 'idx_contractors_trade', columns: {#trade})
+class Contractors extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 80)();
+  TextColumn get trade => text().withDefault(const Constant('general'))();
+  TextColumn get phone => text().nullable()();
+  TextColumn get email => text().nullable()();
+  IntColumn get rating => integer().withDefault(const Constant(0))();
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Visits performed by a contractor, optionally tied to an item or room.
+@TableIndex(name: 'idx_contractor_visits_contractor', columns: {#contractorId})
+@TableIndex(name: 'idx_contractor_visits_visited_at', columns: {#visitedAt})
+class ContractorVisits extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get contractorId => integer()
+      .references(Contractors, #id, onDelete: KeyAction.cascade)();
+  IntColumn get itemId => integer()
+      .nullable()
+      .references(HomeItems, #id, onDelete: KeyAction.setNull)();
+  IntColumn get roomId =>
+      integer().nullable().references(Rooms, #id, onDelete: KeyAction.setNull)();
+  TextColumn get title => text().withLength(min: 1, max: 100)();
+  DateTimeColumn get visitedAt => dateTime()();
+  RealColumn get cost => real().nullable()();
+  IntColumn get rating => integer().nullable()();
+  TextColumn get notes => text().nullable()();
+}
+
+/// Warranty claims filed against an item.
+@TableIndex(name: 'idx_warranty_claims_item', columns: {#itemId})
+@TableIndex(name: 'idx_warranty_claims_status', columns: {#status})
+class WarrantyClaims extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get itemId =>
+      integer().references(HomeItems, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text().withLength(min: 1, max: 100)();
+  TextColumn get status => text().withDefault(const Constant('draft'))();
+  TextColumn get claimNumber => text().nullable()();
+  DateTimeColumn get filedAt => dateTime().nullable()();
+  DateTimeColumn get resolvedAt => dateTime().nullable()();
+  RealColumn get amountClaimed => real().nullable()();
+  RealColumn get amountApproved => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Safety devices and recurring safety checks (smoke, CO, extinguisher...).
+@TableIndex(name: 'idx_safety_checks_room', columns: {#roomId})
+@TableIndex(name: 'idx_safety_checks_type', columns: {#safetyType})
+class SafetyChecks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 80)();
+  TextColumn get safetyType => text().withDefault(const Constant('smoke'))();
+  IntColumn get roomId =>
+      integer().nullable().references(Rooms, #id, onDelete: KeyAction.setNull)();
+  IntColumn get itemId => integer()
+      .nullable()
+      .references(HomeItems, #id, onDelete: KeyAction.setNull)();
+  DateTimeColumn get installedAt => dateTime().nullable()();
+  DateTimeColumn get expiresAt => dateTime().nullable()();
+  DateTimeColumn get lastCheckedAt => dateTime().nullable()();
+  IntColumn get intervalDays => integer().withDefault(const Constant(30))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Standalone documents with expiry dates (insurance, permits, certificates).
+@TableIndex(name: 'idx_expiring_documents_expires', columns: {#expiresAt})
+class ExpiringDocuments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text().withLength(min: 1, max: 100)();
+  TextColumn get docType => text().withDefault(const Constant('other'))();
+  IntColumn get itemId => integer()
+      .nullable()
+      .references(HomeItems, #id, onDelete: KeyAction.setNull)();
+  DateTimeColumn get issuedAt => dateTime().nullable()();
+  DateTimeColumn get expiresAt => dateTime()();
+  IntColumn get reminderDays => integer().withDefault(const Constant(30))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
 /// Singleton user preferences row (id = 1).
 class AppSettings extends Table {
   IntColumn get id => integer()();
@@ -185,6 +278,11 @@ class AppSettings extends Table {
     Budgets,
     MeterReadings,
     Consumables,
+    Contractors,
+    ContractorVisits,
+    WarrantyClaims,
+    SafetyChecks,
+    ExpiringDocuments,
   ],
 )
 class HomeKeepDatabase extends _$HomeKeepDatabase {
@@ -198,7 +296,7 @@ class HomeKeepDatabase extends _$HomeKeepDatabase {
   factory HomeKeepDatabase.persistent() => HomeKeepDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -214,6 +312,13 @@ class HomeKeepDatabase extends _$HomeKeepDatabase {
             await m.createTable(budgets);
             await m.createTable(meterReadings);
             await m.createTable(consumables);
+          }
+          if (from < 3) {
+            await m.createTable(contractors);
+            await m.createTable(contractorVisits);
+            await m.createTable(warrantyClaims);
+            await m.createTable(safetyChecks);
+            await m.createTable(expiringDocuments);
           }
         },
         beforeOpen: (details) async {
