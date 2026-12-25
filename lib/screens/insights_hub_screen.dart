@@ -44,6 +44,15 @@ class InsightsHubScreen extends StatelessWidget {
           40,
         ),
         children: [
+          ModuleSummaryCard(
+            eyebrow: 'Needs attention today',
+            value: controller.reminderDigest.isEmpty
+                ? 'All clear'
+                : '${controller.reminderDigest.totalCount} items',
+            subtitle:
+                '${controller.safetyAttentionCount} safety · ${controller.overdueCount} overdue tasks · ${controller.lowStockCount} low stock · ${controller.documentAttentionCount} documents',
+            icon: PhosphorIconsRegular.bell,
+          ),
           const ModuleSectionHeader(title: 'Money'),
           _HubEntry(
             icon: PhosphorIconsRegular.chartLineUp,
