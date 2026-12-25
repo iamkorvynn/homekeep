@@ -1,0 +1,346 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../data/homekeep_repository.dart';
+import '../domain/logic/backup_serializer.dart';
+import '../domain/logic/currency_formatter.dart';
+import '../domain/logic/item_query.dart';
+import '../domain/logic/schedule_calculator.dart';
+import '../domain/logic/stats_calculator.dart';
+import '../domain/logic/warranty_calculator.dart';
+import '../domain/models/app_preferences.dart';
+import '../domain/models/due_status.dart';
+import '../domain/models/home_records.dart';
+import '../domain/models/item_category.dart';
+import '../domain/models/service_type.dart';
+
+/// Reactive controller exposing derived HomeKeep state and mutations.
+class HomeKeepController extends ChangeNotifier {
+  HomeKeepController(this.repository, {DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now {
+    _subscribe();
+  }
+
+  final HomeKeepRepository repository;
+  final DateTime Function() _clock;
+
+  final List<StreamSubscription<dynamic>> _subscriptions = [];
+
+  List<RoomRecord> _rooms = const [];
+  List<HomeItemRecord> _items = const [];
+  List<MaintenanceTaskRecord> _tasks = const [];
+  List<ServiceLogRecord> _serviceLogs = const [];
+  List<ItemDocumentRecord> _documents = const [];
+  UserPreferences _preferences = const UserPreferences();
+
+  bool _isLoaded = false;
+  int _loadedMask = 0;
+  final Completer<void> _loadedCompleter = Completer<void>();
+
+  /// Completes once all six initial Drift streams have emitted.
+  Future<void> get initialized => _loadedCompleter.future;
+
+  void _subscribe() {
+    _subscriptions.add(
+      repository.watchRooms().listen((data) {
+        _rooms = data;
+        _markLoaded(1);
+      }),
+    );
+    _subscriptions.add(
+      repository.watchItems().listen((data) {
+        _items = data;
+        _markLoaded(2);
+      }),
+    );
+    _subscriptions.add(
+      repository.watchTasks().listen((data) {
+        _tasks = data;
+        _markLoaded(4);
+      }),
+    );
+    _subscriptions.add(
+      repository.watchServiceLogs().listen((data) {
+        _serviceLogs = data;
+        _markLoaded(8);
+      }),
+    );
+    _subscriptions.add(
+      repository.watchDocuments().listen((data) {
+        _documents = data;
+        _markLoaded(16);
+      }),
+    );
+    _subscriptions.add(
+      repository.watchSettings().listen((data) {
+        _preferences = data;
+        _markLoaded(32);
+      }),
+    );
+  }
+
+  void _markLoaded(int bit) {
+    _loadedMask |= bit;
+    if (_loadedMask == 63) {
+      _isLoaded = true;
+      if (!_loadedCompleter.isCompleted) {
+        _loadedCompleter.complete();
+      }
+    }
+    notifyListeners();
+  }
+
+  DateTime get now => _clock();
+  bool get isLoaded => _isLoaded;
+
+  List<RoomRecord> get rooms => _rooms;
+  List<HomeItemRecord> get items => _items;
+  List<HomeItemRecord> get activeItems =>
+      _items.where((i) => !i.isArchived).toList();
+  List<MaintenanceTaskRecord> get tasks => _tasks;
+  List<ServiceLogRecord> get serviceLogs => _serviceLogs;
+  List<ItemDocumentRecord> get documents => _documents;
+  UserPreferences get preferences => _preferences;
+
+  ThemeMode get themeMode {
+    switch (_preferences.themeMode) {
+      case AppThemeChoice.system:
+        return ThemeMode.system;
+      case AppThemeChoice.light:
+        return ThemeMode.light;
+      case AppThemeChoice.dark:
+        return ThemeMode.dark;
+    }
+  }
+
+  CurrencyChoice get currency => _preferences.currency;
+
+  String formatMoney(double amount, {bool showZeroDecimals = false}) =>
+      CurrencyFormatter.format(
+        amount,
+        currency: currency,
+        showZeroDecimals: showZeroDecimals,
+      );
+
+  String formatMoneyCompact(double amount) =>
+      CurrencyFormatter.formatCompact(amount, currency: currency);
+
+  RoomRecord? roomById(int? id) {
+    if (id == null) return null;
+    for (final r in _rooms) {
+      if (r.id == id) return r;
+    }
+    return null;
+  }
+
+  HomeItemRecord? itemById(int? id) {
+    if (id == null) return null;
+    for (final i in _items) {
+      if (i.id == id) return i;
+    }
+    return null;
+  }
+
+  List<ItemWithSummary> get itemSummaries => _items
+      .map(
+        (i) => ScheduleCalculator.summarizeItem(
+          i,
+          _rooms,
+          _tasks,
+          _serviceLogs,
+          _documents,
+          now: now,
+        ),
+      )
+      .toList();
+
+  ItemWithSummary? summaryForItem(int itemId) {
+    final item = itemById(itemId);
+    if (item == null) return null;
+    return ScheduleCalculator.summarizeItem(
+      item,
+      _rooms,
+      _tasks,
+      _serviceLogs,
+      _documents,
+      now: now,
+    );
+  }
+
+  List<ScheduledTaskView> get activeTasks =>
+      ScheduleCalculator.allActiveTasks(_items, _rooms, _tasks, now: now);
+
+  Map<DueStatus, List<ScheduledTaskView>> get groupedActiveTasks =>
+      ScheduleCalculator.groupByStatus(activeTasks);
+
+  List<ScheduledTaskView> get urgentTasks =>
+      activeTasks.where((t) => t.status.isActionable).toList();
+
+  List<UpcomingBucket> get upcomingTaskBuckets =>
+      ScheduleCalculator.upcomingBuckets(activeTasks);
+
+  List<RoomWithSummary> get roomSummaries => _rooms
+      .map((r) => ScheduleCalculator.summarizeRoom(r, _items, activeTasks))
+      .toList();
+
+  int get overdueCount =>
+      activeTasks.where((t) => t.status == DueStatus.overdue).length;
+
+  int get dueTodayCount =>
+      activeTasks.where((t) => t.status == DueStatus.dueToday).length;
+
+  int get warrantiesExpiringSoonCount =>
+      WarrantyCalculator.expiringSoonCount(_items, now: now);
+
+  List<WarrantyEntry> get warrantyEntries =>
+      WarrantyCalculator.buildEntries(_items, _rooms, now: now);
+
+  Map<WarrantyStatus, List<WarrantyEntry>> get groupedWarranties =>
+      WarrantyCalculator.groupByStatus(warrantyEntries);
+
+  Map<ItemCategory, int> get categoryCounts =>
+      ItemQueryEngine.countByCategory(_items);
+
+  List<ItemWithSummary> queryItems(ItemFilter filter) =>
+      ItemQueryEngine.apply(itemSummaries, filter);
+
+  List<MaintenanceTaskRecord> tasksForItem(int itemId) =>
+      _tasks.where((t) => t.itemId == itemId).toList()
+        ..sort((a, b) => a.effectiveDueAt.compareTo(b.effectiveDueAt));
+
+  List<ServiceLogRecord> logsForItem(int itemId) =>
+      _serviceLogs.where((l) => l.itemId == itemId).toList();
+
+  List<ItemDocumentRecord> documentsForItem(int itemId) =>
+      _documents.where((d) => d.itemId == itemId).toList();
+
+  HomeStatsSummary statsSummary({ServiceType? filterType}) =>
+      StatsCalculator.summarize(
+        items: _items,
+        logs: _serviceLogs,
+        now: now,
+        filterType: filterType,
+      );
+
+  // ---------------------------------------------------------------------------
+  // Mutations
+  // ---------------------------------------------------------------------------
+
+  Future<int> createRoom(RoomDraft draft) => repository.createRoom(draft);
+
+  Future<void> updateRoom(int roomId, RoomDraft draft) =>
+      repository.updateRoom(roomId, draft);
+
+  Future<void> deleteRoom(int roomId) => repository.deleteRoom(roomId);
+
+  Future<int> createItem(HomeItemDraft draft) => repository.createItem(draft);
+
+  Future<void> updateItem(int itemId, HomeItemDraft draft) =>
+      repository.updateItem(itemId, draft);
+
+  Future<void> setItemArchived(int itemId, {required bool archived}) =>
+      repository.setItemArchived(itemId, archived: archived);
+
+  Future<HomeKeepBackup?> deleteItemWithSnapshot(int itemId) async {
+    final snapshot = await repository.snapshotSingleItem(itemId);
+    await repository.deleteItem(itemId);
+    return snapshot;
+  }
+
+  Future<void> restoreItemSnapshot(HomeKeepBackup snapshot) =>
+      repository.restoreItemSnapshot(snapshot);
+
+  Future<int> createTask(MaintenanceTaskDraft draft) =>
+      repository.createTask(draft);
+
+  Future<void> updateTask(int taskId, MaintenanceTaskDraft draft) =>
+      repository.updateTask(taskId, draft);
+
+  Future<void> deleteTask(int taskId) => repository.deleteTask(taskId);
+
+  Future<int> completeTask({
+    required int taskId,
+    DateTime? performedAt,
+    double? cost,
+    String? provider,
+    String? notes,
+  }) =>
+      repository.completeTask(
+        taskId: taskId,
+        performedAt: performedAt,
+        cost: cost,
+        provider: provider,
+        notes: notes,
+      );
+
+  Future<int> skipTask({
+    required int taskId,
+    DateTime? performedAt,
+    String? notes,
+  }) =>
+      repository.skipTask(
+        taskId: taskId,
+        performedAt: performedAt,
+        notes: notes,
+      );
+
+  Future<void> snoozeTask({required int taskId, required int days}) =>
+      repository.snoozeTask(taskId: taskId, days: days);
+
+  Future<int> createServiceLog(ServiceLogDraft draft) =>
+      repository.createServiceLog(draft);
+
+  Future<void> updateServiceLog(int logId, ServiceLogDraft draft) =>
+      repository.updateServiceLog(logId, draft);
+
+  Future<bool> undoServiceLog(int logId) => repository.undoServiceLog(logId);
+
+  Future<int> createDocument(ItemDocumentDraft draft) =>
+      repository.createDocument(draft);
+
+  Future<void> deleteDocument(int docId) => repository.deleteDocument(docId);
+
+  Future<void> setThemeMode(AppThemeChoice mode) =>
+      repository.updateSettings(_preferences.copyWith(themeMode: mode));
+
+  Future<void> setCurrency(CurrencyChoice currency) =>
+      repository.updateSettings(_preferences.copyWith(currency: currency));
+
+  Future<void> setNotificationsEnabled(bool enabled) => repository
+      .updateSettings(_preferences.copyWith(notificationsEnabled: enabled));
+
+  Future<void> completeOnboarding() => repository
+      .updateSettings(_preferences.copyWith(onboardingCompleted: true));
+
+  Future<String> exportBackupJson() => repository.exportBackupJson();
+
+  Future<HomeKeepBackup> importBackupJson(String jsonText) =>
+      repository.importBackupJson(jsonText);
+
+  Future<void> clearAllData({bool resetOnboarding = false}) =>
+      repository.clearAllData(resetOnboarding: resetOnboarding);
+
+  @override
+  void dispose() {
+    for (final sub in _subscriptions) {
+      sub.cancel();
+    }
+    super.dispose();
+  }
+}
+
+/// Inherited notifier providing [HomeKeepController] down the widget tree.
+class HomeKeepScope extends InheritedNotifier<HomeKeepController> {
+  const HomeKeepScope({
+    super.key,
+    required HomeKeepController controller,
+    required super.child,
+  }) : super(notifier: controller);
+
+  static HomeKeepController of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<HomeKeepScope>();
+    assert(scope != null, 'No HomeKeepScope found in widget tree.');
+    return scope!.notifier!;
+  }
+}

@@ -1,0 +1,180 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+part 'homekeep_database.g.dart';
+
+/// Rooms and areas table. Starts completely empty — never pre-populated.
+@TableIndex(name: 'idx_rooms_name', columns: {#name})
+class Rooms extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 60)();
+  TextColumn get iconKey => text().withDefault(const Constant('house'))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Appliances and home systems table.
+/// Deleting a room sets [roomId] to NULL so items and history are preserved.
+@TableIndex(name: 'idx_items_room_id', columns: {#roomId})
+@TableIndex(name: 'idx_items_category', columns: {#category})
+@TableIndex(name: 'idx_items_archived', columns: {#isArchived})
+@TableIndex(name: 'idx_items_name', columns: {#name})
+@TableIndex(name: 'idx_items_warranty_expiry', columns: {#warrantyExpiryDate})
+class HomeItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 80)();
+  IntColumn get roomId =>
+      integer().nullable().references(Rooms, #id, onDelete: KeyAction.setNull)();
+  TextColumn get category => text()();
+  TextColumn get brand => text().nullable()();
+  TextColumn get model => text().nullable()();
+  TextColumn get serialNumber => text().nullable()();
+  DateTimeColumn get purchaseDate => dateTime().nullable()();
+  RealColumn get purchasePrice => real().nullable()();
+  DateTimeColumn get warrantyExpiryDate => dateTime().nullable()();
+  TextColumn get photoPath => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Recurring maintenance tasks per item, room, or whole home.
+@TableIndex(name: 'idx_tasks_item_id', columns: {#itemId})
+@TableIndex(name: 'idx_tasks_room_id', columns: {#roomId})
+@TableIndex(name: 'idx_tasks_next_due', columns: {#nextDueAt})
+class MaintenanceTasks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get itemId => integer()
+      .nullable()
+      .references(HomeItems, #id, onDelete: KeyAction.cascade)();
+  IntColumn get roomId =>
+      integer().nullable().references(Rooms, #id, onDelete: KeyAction.setNull)();
+  TextColumn get title => text().withLength(min: 1, max: 100)();
+  IntColumn get intervalDays => integer()();
+  DateTimeColumn get startDate => dateTime()();
+  DateTimeColumn get lastCompletedAt => dateTime().nullable()();
+  DateTimeColumn get nextDueAt => dateTime()();
+  DateTimeColumn get snoozedUntil => dateTime().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
+}
+
+/// Service, repair, inspection, installation, and skipped-task history.
+@TableIndex(name: 'idx_service_logs_item_id', columns: {#itemId})
+@TableIndex(name: 'idx_service_logs_task_id', columns: {#taskId})
+@TableIndex(name: 'idx_service_logs_room_id', columns: {#roomId})
+@TableIndex(name: 'idx_service_logs_performed_at', columns: {#performedAt})
+@TableIndex(name: 'idx_service_logs_type', columns: {#serviceType})
+class ServiceLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get itemId => integer()
+      .nullable()
+      .references(HomeItems, #id, onDelete: KeyAction.cascade)();
+  IntColumn get taskId => integer()
+      .nullable()
+      .references(MaintenanceTasks, #id, onDelete: KeyAction.setNull)();
+  IntColumn get roomId =>
+      integer().nullable().references(Rooms, #id, onDelete: KeyAction.setNull)();
+  TextColumn get title => text().withLength(min: 1, max: 100)();
+  TextColumn get serviceType => text()();
+  DateTimeColumn get performedAt => dateTime()();
+  RealColumn get cost => real().nullable()();
+  TextColumn get provider => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get wasSkipped => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get previousDueAt => dateTime().nullable()();
+  DateTimeColumn get previousLastCompletedAt => dateTime().nullable()();
+  DateTimeColumn get previousSnoozedUntil => dateTime().nullable()();
+}
+
+/// Documents and note records attached to an item.
+@TableIndex(name: 'idx_documents_item_id', columns: {#itemId})
+@TableIndex(name: 'idx_documents_type', columns: {#docType})
+@TableIndex(name: 'idx_documents_date', columns: {#date})
+class ItemDocuments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get itemId =>
+      integer().references(HomeItems, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text().withLength(min: 1, max: 100)();
+  TextColumn get docType => text()();
+  DateTimeColumn get date => dateTime()();
+  TextColumn get filePath => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Singleton user preferences row (id = 1).
+class AppSettings extends Table {
+  IntColumn get id => integer()();
+  TextColumn get themeMode => text().withDefault(const Constant('system'))();
+  TextColumn get currency => text().withDefault(const Constant('USD'))();
+  BoolColumn get notificationsEnabled =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get onboardingCompleted =>
+      boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Local SQLite database powered by Drift with foreign keys enforced.
+@DriftDatabase(
+  tables: [
+    Rooms,
+    HomeItems,
+    MaintenanceTasks,
+    ServiceLogs,
+    ItemDocuments,
+    AppSettings,
+  ],
+)
+class HomeKeepDatabase extends _$HomeKeepDatabase {
+  HomeKeepDatabase(super.e);
+
+  /// Opens an in-memory database suitable for unit and widget tests.
+  factory HomeKeepDatabase.inMemory() =>
+      HomeKeepDatabase(NativeDatabase.memory());
+
+  /// Opens the persistent on-device SQLite database file.
+  factory HomeKeepDatabase.persistent() => HomeKeepDatabase(_openConnection());
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+          await into(appSettings).insert(
+            AppSettingsCompanion.insert(id: const Value(1)),
+            mode: InsertMode.insertOrIgnore,
+          );
+        },
+        onUpgrade: (m, from, to) async {
+          // Sequential schema migrations go here.
+        },
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON;');
+          if (details.wasCreated) {
+            await into(appSettings).insert(
+              AppSettingsCompanion.insert(id: const Value(1)),
+              mode: InsertMode.insertOrIgnore,
+            );
+          }
+        },
+      );
+}
+
+LazyDatabase _openConnection() {
+  return LazyDatabase(() async {
+    final dbFolder = await getApplicationDocumentsDirectory();
+    final file = File(p.join(dbFolder.path, 'homekeep.sqlite'));
+    return NativeDatabase.createInBackground(file);
+  });
+}
