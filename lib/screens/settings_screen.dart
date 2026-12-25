@@ -10,6 +10,7 @@ import '../widgets/animated_primitives.dart';
 import '../widgets/phosphor_shim.dart';
 import 'about_licences_screen.dart';
 import 'accessibility_screen.dart';
+import 'export_center_screen.dart';
 import 'reminders_screen.dart';
 
 /// App preferences, JSON backup export/import with strict validation, clear-all
@@ -335,6 +336,28 @@ class SettingsScreen extends StatelessWidget {
                       style: textTheme.bodySmall,
                     ),
                     onTap: () => _showExportDialog(context),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.folder,
+                      size: 20,
+                    ),
+                    title: Text(
+                      'Export centre & snapshots',
+                      style: textTheme.titleSmall,
+                    ),
+                    subtitle: Text(
+                      'CSV data sets and versioned backup snapshots',
+                      style: textTheme.bodySmall,
+                    ),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      HomePageRoute(builder: (_) => const ExportCenterScreen()),
+                    ),
                   ),
                   const Divider(),
                   ListTile(
