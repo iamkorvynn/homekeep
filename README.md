@@ -15,6 +15,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 - **Dashboard & charts** — Animated counters, urgent tasks first, upcoming preview, and hand-painted CustomPainter animated bar charts (upcoming tasks, spend by category, spend by provider).
 - **First-run flow & settings** — Animated splash mark, 3-step onboarding (persisted flag), system/light/dark theme, multi-currency selection with proper formatting (`USD`, `EUR`, `GBP`, `CAD`, `AUD`, `JPY`, `INR`), persisted reminder preference toggle, strict JSON backup export/import with schema and foreign-key validation, clear-all confirmation, and bundled licences screen.
 
+- **Budgets & cost forecasting** — Monthly limits for the whole home, a room, or a category, tracked against real service-log spend with pace forecasts, spend-history chart, trend-blended next-month forecast, and rest-of-year outlook (Insights hub).
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
