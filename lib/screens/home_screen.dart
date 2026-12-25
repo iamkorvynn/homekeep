@@ -17,6 +17,7 @@ import 'add_edit_item_screen.dart';
 import 'form_sheets.dart';
 import 'item_detail_screen.dart';
 import 'rooms_screen.dart';
+import 'insights_hub_screen.dart';
 import 'settings_screen.dart';
 
 /// Home dashboard with animated counters, urgent tasks first, upcoming chart,
@@ -51,10 +52,7 @@ class HomeScreen extends StatelessWidget {
       );
   }
 
-  Future<void> _skipWithUndo(
-    BuildContext context,
-    ScheduledTaskView tv,
-  ) async {
+  Future<void> _skipWithUndo(BuildContext context, ScheduledTaskView tv) async {
     final controller = HomeKeepScope.of(context);
     final logId = await controller.skipTask(taskId: tv.task.id);
     if (!context.mounted) return;
@@ -81,12 +79,14 @@ class HomeScreen extends StatelessWidget {
     final items = controller.activeItems;
     final rooms = controller.roomSummaries;
     final urgent = controller.urgentTasks;
-    final upcoming =
-        controller.activeTasks.where((t) => !t.status.isActionable).toList();
+    final upcoming = controller.activeTasks
+        .where((t) => !t.status.isActionable)
+        .toList();
     final stats = controller.statsSummary();
     final buckets = controller.upcomingTaskBuckets;
 
-    final isCompletelyEmpty = items.isEmpty &&
+    final isCompletelyEmpty =
+        items.isEmpty &&
         controller.rooms.isEmpty &&
         controller.tasks.isEmpty &&
         controller.serviceLogs.isEmpty;
@@ -122,10 +122,18 @@ class HomeScreen extends StatelessWidget {
             icon: const PhosphorIcon(PhosphorIconsRegular.door, size: 22),
           ),
           IconButton(
-            tooltip: 'Settings',
-            onPressed: () => Navigator.of(context).push(
-              HomePageRoute(builder: (_) => const SettingsScreen()),
+            tooltip: 'Insights & more',
+            onPressed: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const InsightsHubScreen())),
+            icon: const PhosphorIcon(
+              PhosphorIconsRegular.chartLineUp,
+              size: 22,
             ),
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            onPressed: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const SettingsScreen())),
             icon: const PhosphorIcon(PhosphorIconsRegular.gear, size: 22),
           ),
           const SizedBox(width: 6),
@@ -135,8 +143,7 @@ class HomeScreen extends StatelessWidget {
           ? EmptyState(
               kind: HomeIllustrationKind.knowHome,
               title: 'Your home log is empty',
-              message:
-                  'Start by adding an appliance, system, or room to track maintenance, warranties, and service history.',
+              message: 'Start by adding an appliance, system, or room to track maintenance, warranties, and service history.',
               ctaLabel: 'Add your first item',
               onCta: () => Navigator.of(context).push(
                 HomePageRoute(
@@ -202,8 +209,8 @@ class HomeScreen extends StatelessWidget {
                               accentColor: HomeColors.brass,
                               valueColor:
                                   controller.warrantiesExpiringSoonCount > 0
-                                      ? HomeColors.brassText(context)
-                                      : null,
+                                  ? HomeColors.brassText(context)
+                                  : null,
                               onTap: () => onOpenTab(3),
                             ),
                           ),
@@ -253,7 +260,8 @@ class HomeScreen extends StatelessWidget {
                         child: TaskRow(
                           taskView: urgent[i],
                           now: now,
-                          onComplete: () => _completeWithUndo(context, urgent[i]),
+                          onComplete: () =>
+                              _completeWithUndo(context, urgent[i]),
                           onActions: () => showTaskActionsSheet(
                             context,
                             urgent[i],
@@ -265,12 +273,12 @@ class HomeScreen extends StatelessWidget {
                           onTap: urgent[i].item == null
                               ? null
                               : () => Navigator.of(context).push(
-                                    HomePageRoute(
-                                      builder: (_) => ItemDetailScreen(
-                                        itemId: urgent[i].item!.id,
-                                      ),
+                                  HomePageRoute(
+                                    builder: (_) => ItemDetailScreen(
+                                      itemId: urgent[i].item!.id,
                                     ),
                                   ),
+                                ),
                         ),
                       ),
                     ),
@@ -365,7 +373,8 @@ class HomeScreen extends StatelessWidget {
                         onActions: () => showTaskActionsSheet(
                           context,
                           tv,
-                          onCompleteWithUndo: () => _completeWithUndo(context, tv),
+                          onCompleteWithUndo: () =>
+                              _completeWithUndo(context, tv),
                           onSkipWithUndo: () => _skipWithUndo(context, tv),
                         ),
                       ),
@@ -415,10 +424,7 @@ class _SectionHeader extends StatelessWidget {
       children: [
         Expanded(child: Text(title, style: textTheme.titleLarge)),
         if (trailingLabel != null && onTrailingTap != null)
-          TextButton(
-            onPressed: onTrailingTap,
-            child: Text(trailingLabel!),
-          ),
+          TextButton(onPressed: onTrailingTap, child: Text(trailingLabel!)),
       ],
     );
   }
