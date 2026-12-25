@@ -16,11 +16,7 @@ void main() {
 
 /// Root widget for HomeKeep.
 class HomeKeepApp extends StatelessWidget {
-  const HomeKeepApp({
-    super.key,
-    required this.controller,
-    this.home,
-  });
+  const HomeKeepApp({super.key, required this.controller, this.home});
 
   final HomeKeepController controller;
   final Widget? home;
@@ -38,6 +34,21 @@ class HomeKeepApp extends StatelessWidget {
             theme: HomeTheme.light(),
             darkTheme: HomeTheme.dark(),
             themeMode: controller.themeMode,
+            builder: (context, child) {
+              final prefs = controller.preferences;
+              final media = MediaQuery.of(context);
+              final baseScale = media.textScaler.scale(1);
+              return MediaQuery(
+                data: media.copyWith(
+                  disableAnimations:
+                      media.disableAnimations || prefs.reduceMotion,
+                  textScaler: TextScaler.linear(
+                    prefs.largeText ? baseScale * 1.25 : baseScale,
+                  ),
+                ),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
             home: home ?? const SplashScreen(),
           );
         },
