@@ -150,7 +150,7 @@ class ClaimsScreen extends StatelessWidget {
                 leading: PhosphorIcon(
                   status == claim.status
                       ? PhosphorIconsFill.checkCircle
-                      : PhosphorIconsRegular.circleDashed,
+                      : PhosphorIconsRegular.clock,
                   size: 22,
                 ),
                 title: Text(status.label),
