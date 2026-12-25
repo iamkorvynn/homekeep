@@ -14,6 +14,9 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/safety_check.dart';
+import '../domain/logic/safety_calculator.dart';
+import '../data/safety_repository.dart';
 import '../domain/models/inspection.dart';
 import '../domain/logic/inspection_calculator.dart';
 import '../data/inspection_repository.dart';
@@ -54,6 +57,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<SafetyCheckRecord> _safetyChecks = const [];
   List<InspectionRecord> _inspections = const [];
   List<ConsumableRecord> _consumables = const [];
   List<MeterReadingRecord> _meterReadings = const [];
@@ -152,6 +156,12 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchSafetyChecks().listen((data) {
+        _safetyChecks = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -183,6 +193,11 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<SafetyCheckRecord> get safetyChecks => _safetyChecks;
+
+  int get safetyAttentionCount =>
+      SafetyCalculator.attentionCount(_safetyChecks, now: now);
+
   List<InspectionRecord> get inspections => _inspections;
 
   double? get homeConditionIndex =>
@@ -519,6 +534,16 @@ class HomeKeepController extends ChangeNotifier {
       repository.createInspection(draft);
 
   Future<void> deleteInspection(int id) => repository.deleteInspection(id);
+
+  Future<int> createSafetyCheck(SafetyCheckDraft draft) =>
+      repository.createSafetyCheck(draft);
+
+  Future<void> updateSafetyCheck(int id, SafetyCheckDraft draft) =>
+      repository.updateSafetyCheck(id, draft);
+
+  Future<void> markSafetyChecked(int id) => repository.markSafetyChecked(id);
+
+  Future<void> deleteSafetyCheck(int id) => repository.deleteSafetyCheck(id);
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
