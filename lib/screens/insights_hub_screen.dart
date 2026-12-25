@@ -18,6 +18,7 @@ import 'inspections_screen.dart';
 import 'meters_screen.dart';
 import 'projects_screen.dart';
 import 'reminders_screen.dart';
+import 'saved_filters_screen.dart';
 import 'safety_screen.dart';
 import 'seasonal_screen.dart';
 
@@ -170,6 +171,14 @@ class InsightsHubScreen extends StatelessWidget {
             onTap: () => Navigator.of(
               context,
             ).push(HomePageRoute(builder: (_) => const AccessibilityScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.funnel,
+            title: 'Saved filters',
+            subtitle: '${controller.savedFilters.length} saved item filters',
+            onTap: () => Navigator.of(
+              context,
+            ).push(HomePageRoute(builder: (_) => const SavedFiltersScreen())),
           ),
           // __HUB_ENTRIES__
         ],
