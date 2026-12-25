@@ -70,7 +70,7 @@ abstract final class MeterCalculator {
   ) {
     final ps = periods(type, readings).where((p) => p.estimatedCost != null);
     if (ps.isEmpty) return null;
-    return ps.fold(0.0, (s, p) => s + p.estimatedCost!);
+    return ps.fold<double>(0.0, (s, p) => s + p.estimatedCost!);
   }
 
   /// Average daily consumption across all periods (null with <2 readings).
