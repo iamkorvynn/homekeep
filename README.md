@@ -23,6 +23,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Lifespan & depreciation** — Category-based expected life, age/remaining-life bands, straight-line depreciated value with salvage floor, inflation-adjusted replacement cost, and 3-year replacement horizon, also shown on item detail.
 
+- **Seasonal checklist generator** — Eight reviewable suggestions per season (HVAC, plumbing, exterior, safety…); tasks are created only for suggestions the user selects and confirms, with a plan history. Nothing is ever seeded.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
