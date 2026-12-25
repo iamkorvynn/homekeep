@@ -37,12 +37,9 @@ void main() {
   });
 
   Widget wrap(Widget child) => MediaQuery(
-        data: const MediaQueryData(
-          size: Size(412, 915),
-          disableAnimations: true,
-        ),
-        child: HomeKeepApp(controller: controller, home: child),
-      );
+    data: const MediaQueryData(size: Size(412, 915), disableAnimations: true),
+    child: HomeKeepApp(controller: controller, home: child),
+  );
 
   Future<void> pumpFrames(WidgetTester tester, {int count = 4}) async {
     for (var i = 0; i < count; i++) {
@@ -60,7 +57,10 @@ void main() {
   testWidgets('splash advances to onboarding on first run', (tester) async {
     await tester.pumpWidget(
       MediaQuery(
-        data: const MediaQueryData(size: Size(412, 915), disableAnimations: true),
+        data: const MediaQueryData(
+          size: Size(412, 915),
+          disableAnimations: true,
+        ),
         child: HomeKeepApp(controller: controller),
       ),
     );
@@ -75,7 +75,10 @@ void main() {
     await runDb(tester, () => controller.completeOnboarding());
     await tester.pumpWidget(
       MediaQuery(
-        data: const MediaQueryData(size: Size(412, 915), disableAnimations: true),
+        data: const MediaQueryData(
+          size: Size(412, 915),
+          disableAnimations: true,
+        ),
         child: HomeKeepApp(controller: controller),
       ),
     );
@@ -84,7 +87,9 @@ void main() {
     expect(find.byType(AppShell), findsOneWidget);
   });
 
-  testWidgets('onboarding advances across 3 steps and persists completion', (tester) async {
+  testWidgets('onboarding advances across 3 steps and persists completion', (
+    tester,
+  ) async {
     await tester.pumpWidget(wrap(const OnboardingScreen()));
     await pumpFrames(tester);
     expect(find.text('Know your home'), findsOneWidget);
@@ -115,14 +120,18 @@ void main() {
     expect(find.byType(AppShell), findsOneWidget);
   });
 
-  testWidgets('empty dashboard shows honest empty state with one clear CTA', (tester) async {
+  testWidgets('empty dashboard shows honest empty state with one clear CTA', (
+    tester,
+  ) async {
     await tester.pumpWidget(wrap(const AppShell()));
     await pumpFrames(tester);
     expect(find.text('Your home log is empty'), findsOneWidget);
     expect(find.text('Add your first item'), findsOneWidget);
   });
 
-  testWidgets('populated dashboard shows counters, urgent tasks, and charts', (tester) async {
+  testWidgets('populated dashboard shows counters, urgent tasks, and charts', (
+    tester,
+  ) async {
     await runDb(tester, () async {
       final roomId = await repo.createRoom(
         const RoomDraft(name: 'Basement', iconKey: RoomIconKey.warehouse),
@@ -159,10 +168,21 @@ void main() {
     await tester.pumpWidget(wrap(const AppShell()));
     await pumpFrames(tester);
 
+    expect(find.textContaining('Daily digest'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Replace air filter'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pumpFrames(tester);
     expect(find.text('Needs attention'), findsOneWidget);
     expect(find.text('Replace air filter'), findsOneWidget);
     expect(find.text('Basement'), findsWidgets);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.scrollUntilVisible(
+      find.text('Upcoming tasks'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await pumpFrames(tester);
     expect(find.text('Upcoming tasks'), findsOneWidget);
   });
@@ -198,10 +218,15 @@ void main() {
     await pumpFrames(tester);
 
     final task = controller.tasks.firstWhere((t) => t.id == taskId);
-    expect(task.nextDueAt, DateTime(fixedNow.year, fixedNow.month, fixedNow.day));
+    expect(
+      task.nextDueAt,
+      DateTime(fixedNow.year, fixedNow.month, fixedNow.day),
+    );
   });
 
-  testWidgets('items tab searches, filters, and toggles archived items', (tester) async {
+  testWidgets('items tab searches, filters, and toggles archived items', (
+    tester,
+  ) async {
     await runDb(tester, () async {
       final r1 = await repo.createRoom(const RoomDraft(name: 'Kitchen'));
       await repo.createItem(
@@ -238,7 +263,9 @@ void main() {
     expect(find.text('Router'), findsNothing);
   });
 
-  testWidgets('warranties tab groups expired and expiring soon items', (tester) async {
+  testWidgets('warranties tab groups expired and expiring soon items', (
+    tester,
+  ) async {
     await runDb(tester, () async {
       await repo.createItem(
         HomeItemDraft(
@@ -265,7 +292,9 @@ void main() {
     expect(find.text('Heat Pump'), findsOneWidget);
   });
 
-  testWidgets('history & stats tab displays service timeline and spend', (tester) async {
+  testWidgets('history & stats tab displays service timeline and spend', (
+    tester,
+  ) async {
     await runDb(tester, () async {
       final itemId = await repo.createItem(
         const HomeItemDraft(name: 'Boiler', category: ItemCategory.hvac),
@@ -293,7 +322,9 @@ void main() {
     expect(find.text('Pressure valve swap'), findsOneWidget);
   });
 
-  testWidgets('add item form validates inline and creates item', (tester) async {
+  testWidgets('add item form validates inline and creates item', (
+    tester,
+  ) async {
     await tester.pumpWidget(wrap(const AddEditItemScreen()));
     await pumpFrames(tester);
 
@@ -312,62 +343,65 @@ void main() {
     expect(controller.items.any((i) => i.name == 'Sump Pump'), isTrue);
   });
 
-  testWidgets('item detail displays warranty ring, stats, tasks, logs, and documents', (tester) async {
-    final itemId = await runDb(tester, () async {
-      final roomId = await repo.createRoom(const RoomDraft(name: 'Laundry'));
-      final id = await repo.createItem(
-        HomeItemDraft(
-          name: 'Washer',
-          roomId: roomId,
-          category: ItemCategory.appliance,
-          brand: 'LG',
-          model: 'WM4000',
-          serialNumber: 'SN-555',
-          purchaseDate: DateTime(2025, 1, 1),
-          purchasePrice: 900,
-          warrantyExpiryDate: DateTime(2027, 6, 1),
-          notes: 'Front load',
-        ),
-      );
-      await repo.createTask(
-        MaintenanceTaskDraft(
-          itemId: id,
-          title: 'Clean gasket',
-          intervalDays: 30,
-          startDate: fixedNow,
-        ),
-      );
-      await repo.createServiceLog(
-        ServiceLogDraft(
-          itemId: id,
-          title: 'Drain hose check',
-          serviceType: ServiceType.inspection,
-          performedAt: fixedNow,
-          cost: 50,
-        ),
-      );
-      await repo.createDocument(
-        ItemDocumentDraft(
-          itemId: id,
-          title: 'Purchase Receipt',
-          docType: DocumentType.receipt,
-          date: fixedNow,
-        ),
-      );
-      return id;
-    });
+  testWidgets(
+    'item detail displays warranty ring, stats, tasks, logs, and documents',
+    (tester) async {
+      final itemId = await runDb(tester, () async {
+        final roomId = await repo.createRoom(const RoomDraft(name: 'Laundry'));
+        final id = await repo.createItem(
+          HomeItemDraft(
+            name: 'Washer',
+            roomId: roomId,
+            category: ItemCategory.appliance,
+            brand: 'LG',
+            model: 'WM4000',
+            serialNumber: 'SN-555',
+            purchaseDate: DateTime(2025, 1, 1),
+            purchasePrice: 900,
+            warrantyExpiryDate: DateTime(2027, 6, 1),
+            notes: 'Front load',
+          ),
+        );
+        await repo.createTask(
+          MaintenanceTaskDraft(
+            itemId: id,
+            title: 'Clean gasket',
+            intervalDays: 30,
+            startDate: fixedNow,
+          ),
+        );
+        await repo.createServiceLog(
+          ServiceLogDraft(
+            itemId: id,
+            title: 'Drain hose check',
+            serviceType: ServiceType.inspection,
+            performedAt: fixedNow,
+            cost: 50,
+          ),
+        );
+        await repo.createDocument(
+          ItemDocumentDraft(
+            itemId: id,
+            title: 'Purchase Receipt',
+            docType: DocumentType.receipt,
+            date: fixedNow,
+          ),
+        );
+        return id;
+      });
 
-    await tester.pumpWidget(wrap(ItemDetailScreen(itemId: itemId)));
-    await pumpFrames(tester);
+      await tester.pumpWidget(wrap(ItemDetailScreen(itemId: itemId)));
+      await pumpFrames(tester);
 
-    expect(find.text('Washer'), findsWidgets);
-    expect(find.text('S/N: SN-555'), findsOneWidget);
-    expect(find.text('Clean gasket'), findsOneWidget);
-    await tester.drag(find.byType(ListView), const Offset(0, -500));
-    await pumpFrames(tester);
-    expect(find.text('Drain hose check'), findsOneWidget);
-    expect(find.text('Purchase Receipt'), findsOneWidget);
-  });
+      expect(find.text('Washer'), findsWidgets);
+      expect(find.text('S/N: SN-555'), findsOneWidget);
+      expect(find.text('Clean gasket'), findsOneWidget);
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await pumpFrames(tester);
+      expect(find.text('Drain hose check'), findsOneWidget);
+      expect(find.text('Purchase Receipt'), findsOneWidget);
+    },
+  );
 
   testWidgets('rooms screen shows empty state and lists rooms', (tester) async {
     await tester.pumpWidget(wrap(const RoomsScreen()));
@@ -384,29 +418,34 @@ void main() {
     expect(find.text('Garage'), findsOneWidget);
   });
 
-  testWidgets('settings persists theme and notifications and validates import', (tester) async {
-    await tester.pumpWidget(wrap(const SettingsScreen()));
-    await pumpFrames(tester);
+  testWidgets(
+    'settings persists theme and notifications and validates import',
+    (tester) async {
+      await tester.pumpWidget(wrap(const SettingsScreen()));
+      await pumpFrames(tester);
 
-    await tester.tap(find.text('Dark'));
-    await tester.runAsync(pumpEventQueue);
-    await pumpFrames(tester);
-    expect(controller.preferences.themeMode, AppThemeChoice.dark);
+      await tester.tap(find.text('Dark'));
+      await tester.runAsync(pumpEventQueue);
+      await pumpFrames(tester);
+      expect(controller.preferences.themeMode, AppThemeChoice.dark);
 
-    await tester.tap(find.byType(Switch));
-    await tester.runAsync(pumpEventQueue);
-    await pumpFrames(tester);
-    expect(controller.preferences.notificationsEnabled, isTrue);
+      await tester.tap(find.byType(Switch));
+      await tester.runAsync(pumpEventQueue);
+      await pumpFrames(tester);
+      expect(controller.preferences.notificationsEnabled, isTrue);
 
-    await tester.tap(find.text('Import JSON backup'));
-    await pumpFrames(tester);
-    await tester.enterText(find.byType(TextField), '{bad');
-    await tester.tap(find.text('Validate & import'));
-    await tester.pump();
-    expect(find.textContaining('Invalid JSON syntax'), findsOneWidget);
-  });
+      await tester.tap(find.text('Import JSON backup'));
+      await pumpFrames(tester);
+      await tester.enterText(find.byType(TextField), '{bad');
+      await tester.tap(find.text('Validate & import'));
+      await tester.pump();
+      expect(find.textContaining('Invalid JSON syntax'), findsOneWidget);
+    },
+  );
 
-  testWidgets('about & licences loads bundled OFL/MIT licence assets', (tester) async {
+  testWidgets('about & licences loads bundled OFL/MIT licence assets', (
+    tester,
+  ) async {
     await tester.pumpWidget(wrap(const AboutLicencesScreen()));
     await pumpFrames(tester);
 
