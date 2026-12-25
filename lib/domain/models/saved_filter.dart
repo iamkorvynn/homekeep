@@ -34,7 +34,7 @@ class SavedFilterRecord {
   String describe(String? roomName) {
     final parts = <String>[
       if (query.trim().isNotEmpty) '"${query.trim()}"',
-      if (roomName != null) roomName,
+      ?roomName,
       if (category != null) category!.label,
       if (includeArchived) 'incl. archived',
       'sort: ${sort.label}',
