@@ -31,6 +31,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Room inspections** — Score structure, cleanliness, safety, and systems (1–5) per room with animated score bars, condition bands, weakest-dimension callouts, per-room trends, home condition index, and rooms-due reminders.
 
+- **Safety checks** — Smoke/CO alarms, extinguishers, first-aid kits, and emergency lights with test intervals, expiry dates, urgency ordering, compliance rate, and one-tap mark-tested.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
