@@ -137,6 +137,9 @@ class HomeKeepRepository {
 
   DateTime get _now => _clock();
 
+  /// Clock exposed for repository extensions in sibling files.
+  DateTime get nowForWrite => _clock();
+
   // ---------------------------------------------------------------------------
   // Reactive streams
   // ---------------------------------------------------------------------------
