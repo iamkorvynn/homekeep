@@ -9,6 +9,7 @@ import '../theme/homekeep_theme.dart';
 import '../widgets/animated_primitives.dart';
 import '../widgets/phosphor_shim.dart';
 import 'about_licences_screen.dart';
+import 'accessibility_screen.dart';
 import 'reminders_screen.dart';
 
 /// App preferences, JSON backup export/import with strict validation, clear-all
@@ -281,6 +282,29 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     onTap: () => Navigator.of(context).push(
                       HomePageRoute(builder: (_) => const RemindersScreen()),
+                    ),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: PhosphorIcon(
+                      PhosphorIconsDuotone.gear,
+                      size: 22,
+                      color: scheme.onSurface,
+                      duotoneSecondaryColor: HomeColors.brass,
+                    ),
+                    title: Text('Accessibility', style: textTheme.titleSmall),
+                    subtitle: Text(
+                      'Reduce motion and large text',
+                      style: textTheme.bodySmall,
+                    ),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      HomePageRoute(
+                        builder: (_) => const AccessibilityScreen(),
+                      ),
                     ),
                   ),
                 ],
