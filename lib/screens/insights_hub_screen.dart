@@ -16,6 +16,7 @@ import 'lifespan_screen.dart';
 import 'consumables_screen.dart';
 import 'inspections_screen.dart';
 import 'meters_screen.dart';
+import 'photo_timeline_screen.dart';
 import 'projects_screen.dart';
 import 'reminders_screen.dart';
 import 'saved_filters_screen.dart';
@@ -179,6 +180,14 @@ class InsightsHubScreen extends StatelessWidget {
             onTap: () => Navigator.of(
               context,
             ).push(HomePageRoute(builder: (_) => const SavedFiltersScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.image,
+            title: 'Photo timeline',
+            subtitle: '${controller.itemPhotos.length} photos across your home',
+            onTap: () => Navigator.of(
+              context,
+            ).push(HomePageRoute(builder: (_) => const PhotoTimelineScreen())),
           ),
           // __HUB_ENTRIES__
         ],
