@@ -33,6 +33,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Safety checks** — Smoke/CO alarms, extinguishers, first-aid kits, and emergency lights with test intervals, expiry dates, urgency ordering, compliance rate, and one-tap mark-tested.
 
+- **Document expiry tracker** — Insurance, permits, certificates, contracts, and licences with reminder windows, grouped expired/expiring/active views, validity progress, linked items, and one-tap renewal.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
