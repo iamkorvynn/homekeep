@@ -35,6 +35,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Document expiry tracker** — Insurance, permits, certificates, contracts, and licences with reminder windows, grouped expired/expiring/active views, validity progress, linked items, and one-tap renewal.
 
+- **Project planner** — Renovation projects by room with status, budget, start/target dates, task checklists with estimated vs actual costs, committed-cost projection, progress, and overdue tracking.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
