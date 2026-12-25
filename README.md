@@ -43,6 +43,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Deep stats** — 12-month spend trend, year-over-year comparison, overdue-risk score, completion rate, average job cost, warranty-expiry horizon, category spend share, and top providers.
 
+- **Accessibility** — Reduce-motion and large-text (125%) preferences applied app-wide on top of system settings, live preview, status-pill semantics, text-labelled statuses (never colour-only), and WCAG-checked contrast.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
