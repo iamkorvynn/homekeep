@@ -9,6 +9,7 @@ import 'budgets_screen.dart';
 import 'claims_screen.dart';
 import 'contractors_screen.dart';
 import 'lifespan_screen.dart';
+import 'consumables_screen.dart';
 import 'meters_screen.dart';
 import 'seasonal_screen.dart';
 
@@ -85,6 +86,14 @@ class InsightsHubScreen extends StatelessWidget {
             onTap: () =>
                 Navigator.of(context)
                     .push(HomePageRoute(builder: (_) => const MetersScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.archive,
+            title: 'Consumables & spares',
+            subtitle:
+                '${controller.consumables.length} tracked · ${controller.lowStockCount} low stock',
+            onTap: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const ConsumablesScreen())),
           ),
           // __HUB_ENTRIES__
         ],
