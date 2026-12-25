@@ -10,6 +10,7 @@ import 'claims_screen.dart';
 import 'contractors_screen.dart';
 import 'lifespan_screen.dart';
 import 'consumables_screen.dart';
+import 'inspections_screen.dart';
 import 'meters_screen.dart';
 import 'seasonal_screen.dart';
 
@@ -94,6 +95,14 @@ class InsightsHubScreen extends StatelessWidget {
                 '${controller.consumables.length} tracked · ${controller.lowStockCount} low stock',
             onTap: () => Navigator.of(context)
                 .push(HomePageRoute(builder: (_) => const ConsumablesScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.clipboardText,
+            title: 'Room inspections',
+            subtitle:
+                '${controller.inspections.length} inspections${controller.homeConditionIndex == null ? '' : ' · condition ${controller.homeConditionIndex!.toStringAsFixed(1)}/5'}',
+            onTap: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const InspectionsScreen())),
           ),
           // __HUB_ENTRIES__
         ],
