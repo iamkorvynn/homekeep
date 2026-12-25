@@ -13,6 +13,7 @@ import 'lifespan_screen.dart';
 import 'consumables_screen.dart';
 import 'inspections_screen.dart';
 import 'meters_screen.dart';
+import 'projects_screen.dart';
 import 'safety_screen.dart';
 import 'seasonal_screen.dart';
 
@@ -123,6 +124,15 @@ class InsightsHubScreen extends StatelessWidget {
             onTap: () => Navigator.of(
               context,
             ).push(HomePageRoute(builder: (_) => const DocumentExpiryScreen())),
+          ),
+          const ModuleSectionHeader(title: 'Planning'),
+          HubEntry(
+            icon: PhosphorIconsRegular.hammer,
+            title: 'Projects',
+            subtitle:
+                '${controller.projects.length} projects · ${controller.projectTasks.length} tasks',
+            onTap: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const ProjectsScreen())),
           ),
           // __HUB_ENTRIES__
         ],
