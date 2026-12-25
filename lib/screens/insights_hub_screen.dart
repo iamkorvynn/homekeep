@@ -1,0 +1,90 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../state/homekeep_controller.dart';
+import '../theme/homekeep_theme.dart';
+import '../widgets/animated_primitives.dart';
+import '../widgets/module_widgets.dart';
+import '../widgets/phosphor_shim.dart';
+import 'budgets_screen.dart';
+
+/// Hub for the expansion modules: money, people, home systems, planning,
+/// and personalisation. Each entry shows a live count from real data.
+class InsightsHubScreen extends StatelessWidget {
+  const InsightsHubScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = HomeKeepScope.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: HomeTheme.screenPadding,
+        title: const Text('Insights & more'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          HomeTheme.screenPadding,
+          8,
+          HomeTheme.screenPadding,
+          40,
+        ),
+        children: [
+          const ModuleSectionHeader(title: 'Money'),
+          _HubEntry(
+            icon: PhosphorIconsRegular.chartLineUp,
+            title: 'Budgets & forecast',
+            subtitle:
+                '${controller.budgets.length} budgets · next month forecast ${controller.formatMoney(controller.forecastNextMonthSpend)}',
+            onTap: () =>
+                Navigator.of(context)
+                    .push(HomePageRoute(builder: (_) => const BudgetsScreen())),
+          ),
+          // __HUB_ENTRIES__
+        ],
+      ),
+    );
+  }
+}
+
+class _HubEntry extends StatelessWidget {
+  const _HubEntry({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final PhosphorIconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ModuleListCard(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      onTap: onTap,
+    );
+  }
+}
+
+/// Shared hub entry widget for module integrations.
+class HubEntry extends StatelessWidget {
+  const HubEntry({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final PhosphorIconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) =>
+      _HubEntry(icon: icon, title: title, subtitle: subtitle, onTap: onTap);
+}
