@@ -9,6 +9,7 @@ import 'budgets_screen.dart';
 import 'claims_screen.dart';
 import 'contractors_screen.dart';
 import 'document_expiry_screen.dart';
+import 'export_center_screen.dart';
 import 'lifespan_screen.dart';
 import 'consumables_screen.dart';
 import 'inspections_screen.dart';
@@ -142,6 +143,15 @@ class InsightsHubScreen extends StatelessWidget {
                 '${controller.reminderDigest.totalCount} items need attention today',
             onTap: () => Navigator.of(context)
                 .push(HomePageRoute(builder: (_) => const RemindersScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.export,
+            title: 'Export & backups',
+            subtitle:
+                'CSV data sets · ${controller.backupSnapshots.length} snapshots',
+            onTap: () => Navigator.of(
+              context,
+            ).push(HomePageRoute(builder: (_) => const ExportCenterScreen())),
           ),
           // __HUB_ENTRIES__
         ],
