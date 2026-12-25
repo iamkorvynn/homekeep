@@ -17,6 +17,7 @@ import '../widgets/status_badges.dart';
 import '../widgets/task_row.dart';
 import 'add_edit_item_screen.dart';
 import 'form_sheets.dart';
+import 'photo_timeline_screen.dart';
 
 /// Profile screen for a single appliance or home system with animated warranty
 /// ring, stat tiles, maintenance tasks, service timeline, and documents/notes.
@@ -548,6 +549,54 @@ class ItemDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
+          const SizedBox(height: HomeTheme.sectionGap),
+          // Photo timeline section
+          Row(
+            children: [
+              Expanded(
+                child: Text('Photo timeline', style: textTheme.titleLarge),
+              ),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  HomePageRoute(
+                    builder: (_) => PhotoTimelineScreen(itemId: item.id),
+                  ),
+                ),
+                icon: const PhosphorIcon(PhosphorIconsRegular.image, size: 16),
+                label: Text(
+                  controller.photosForItem(item.id).isEmpty
+                      ? 'Add'
+                      : '${controller.photosForItem(item.id).length} photos',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (controller.photosForItem(item.id).isEmpty)
+            Text(
+              'Track condition and repairs visually over time.',
+              style: textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            )
+          else
+            SizedBox(
+              height: 84,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: controller.photosForItem(item.id).length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  final photo = controller.photosForItem(item.id)[index];
+                  return ItemPhoto(
+                    category: item.category,
+                    photoPath: photo.photoPath,
+                    size: 84,
+                    borderRadius: 16,
+                  );
+                },
+              ),
+            ),
           const SizedBox(height: HomeTheme.sectionGap),
           // Documents & notes section
           Row(
