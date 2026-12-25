@@ -14,6 +14,9 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/expiring_document.dart';
+import '../domain/logic/document_expiry_calculator.dart';
+import '../data/document_expiry_repository.dart';
 import '../domain/models/safety_check.dart';
 import '../domain/logic/safety_calculator.dart';
 import '../data/safety_repository.dart';
@@ -57,6 +60,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<ExpiringDocumentRecord> _expiringDocuments = const [];
   List<SafetyCheckRecord> _safetyChecks = const [];
   List<InspectionRecord> _inspections = const [];
   List<ConsumableRecord> _consumables = const [];
@@ -162,6 +166,12 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchExpiringDocuments().listen((data) {
+        _expiringDocuments = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -193,6 +203,11 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<ExpiringDocumentRecord> get expiringDocuments => _expiringDocuments;
+
+  int get documentAttentionCount =>
+      DocumentExpiryCalculator.attentionCount(_expiringDocuments, now);
+
   List<SafetyCheckRecord> get safetyChecks => _safetyChecks;
 
   int get safetyAttentionCount =>
@@ -544,6 +559,18 @@ class HomeKeepController extends ChangeNotifier {
   Future<void> markSafetyChecked(int id) => repository.markSafetyChecked(id);
 
   Future<void> deleteSafetyCheck(int id) => repository.deleteSafetyCheck(id);
+
+  Future<int> createExpiringDocument(ExpiringDocumentDraft draft) =>
+      repository.createExpiringDocument(draft);
+
+  Future<void> updateExpiringDocument(int id, ExpiringDocumentDraft draft) =>
+      repository.updateExpiringDocument(id, draft);
+
+  Future<void> renewExpiringDocument(int id, DateTime newExpiry) =>
+      repository.renewExpiringDocument(id, newExpiry);
+
+  Future<void> deleteExpiringDocument(int id) =>
+      repository.deleteExpiringDocument(id);
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
