@@ -14,6 +14,9 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/item_photo_entry.dart';
+import '../domain/logic/photo_timeline_calculator.dart';
+import '../data/item_photo_repository.dart';
 import '../domain/models/saved_filter.dart';
 import '../data/saved_filter_repository.dart';
 import '../domain/logic/deep_stats_calculator.dart';
@@ -70,6 +73,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<ItemPhotoEntry> _itemPhotos = const [];
   List<SavedFilterRecord> _savedFilters = const [];
   // Deep stats derive from core streams; no extra subscription.
   List<BackupSnapshotRecord> _backupSnapshots = const [];
@@ -211,6 +215,12 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchItemPhotos().listen((data) {
+        _itemPhotos = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -242,6 +252,11 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<ItemPhotoEntry> get itemPhotos => _itemPhotos;
+
+  List<ItemPhotoEntry> photosForItem(int itemId) =>
+      PhotoTimelineCalculator.forItem(itemId, _itemPhotos);
+
   List<SavedFilterRecord> get savedFilters => _savedFilters;
 
   DeepStats get deepStats => DeepStatsCalculator.summarize(
@@ -730,6 +745,11 @@ class HomeKeepController extends ChangeNotifier {
       repository.createSavedFilter(draft);
 
   Future<void> deleteSavedFilter(int id) => repository.deleteSavedFilter(id);
+
+  Future<int> createItemPhoto(ItemPhotoDraft draft) =>
+      repository.createItemPhoto(draft);
+
+  Future<void> deleteItemPhoto(int id) => repository.deleteItemPhoto(id);
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
