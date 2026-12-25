@@ -14,6 +14,7 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/logic/deep_stats_calculator.dart';
 import '../domain/models/backup_snapshot.dart';
 import '../domain/logic/csv_exporter.dart';
 import '../data/backup_snapshot_repository.dart';
@@ -67,6 +68,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  // Deep stats derive from core streams; no extra subscription.
   List<BackupSnapshotRecord> _backupSnapshots = const [];
   List<ProjectRecord> _projects = const [];
   List<ProjectTaskRecord> _projectTasks = const [];
@@ -231,6 +233,13 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  DeepStats get deepStats => DeepStatsCalculator.summarize(
+    items: _items,
+    activeTasks: activeTasks,
+    logs: _serviceLogs,
+    now: now,
+  );
+
   List<BackupSnapshotRecord> get backupSnapshots => _backupSnapshots;
 
   List<ProjectRecord> get projects => _projects;
