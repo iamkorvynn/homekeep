@@ -29,6 +29,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Consumables & spares** — Inventory with categories, storage room, quantities, reorder thresholds, low/out-of-stock alerts, expiry watch, stock value, restock estimate, quick +/- adjustment, and copyable restock list.
 
+- **Room inspections** — Score structure, cleanliness, safety, and systems (1–5) per room with animated score bars, condition bands, weakest-dimension callouts, per-room trends, home condition index, and rooms-due reminders.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
