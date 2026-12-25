@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/logic/date_utils.dart';
+import '../domain/logic/lifespan_calculator.dart';
 import '../domain/logic/schedule_calculator.dart';
 import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
@@ -122,7 +123,8 @@ class ItemDetailScreen extends StatelessWidget {
     final logs = controller.logsForItem(item.id);
     final docs = controller.documentsForItem(item.id);
 
-    final ringStart = summary.warrantyStatus == WarrantyStatus.expired ||
+    final ringStart =
+        summary.warrantyStatus == WarrantyStatus.expired ||
             summary.warrantyStatus == WarrantyStatus.expiringSoon
         ? HomeColors.rust
         : HomeColors.brass;
@@ -177,7 +179,9 @@ class ItemDetailScreen extends StatelessWidget {
             itemBuilder: (_) => [
               PopupMenuItem(
                 value: 'archive',
-                child: Text(item.isArchived ? 'Unarchive item' : 'Archive item'),
+                child: Text(
+                  item.isArchived ? 'Unarchive item' : 'Archive item',
+                ),
               ),
               PopupMenuItem(
                 value: 'delete',
@@ -230,7 +234,10 @@ class ItemDetailScreen extends StatelessWidget {
                         ),
                         if (item.brandModelLabel != null) ...[
                           const SizedBox(height: 2),
-                          Text(item.brandModelLabel!, style: textTheme.bodySmall),
+                          Text(
+                            item.brandModelLabel!,
+                            style: textTheme.bodySmall,
+                          ),
                         ],
                         if (item.serialNumber != null) ...[
                           const SizedBox(height: 2),
@@ -259,7 +266,8 @@ class ItemDetailScreen extends StatelessWidget {
                               ? PhosphorIconsRegular.shieldWarning
                               : PhosphorIconsRegular.shieldCheck,
                           size: 18,
-                          color: summary.warrantyStatus == WarrantyStatus.expired
+                          color:
+                              summary.warrantyStatus == WarrantyStatus.expired
                               ? HomeColors.rustText(context)
                               : HomeColors.brassText(context),
                         ),
@@ -267,8 +275,8 @@ class ItemDetailScreen extends StatelessWidget {
                           item.warrantyExpiryDate == null
                               ? '—'
                               : (summary.warrantyDaysRemaining ?? 0) < 0
-                                  ? 'Exp'
-                                  : '${summary.warrantyDaysRemaining}d',
+                              ? 'Exp'
+                              : '${summary.warrantyDaysRemaining}d',
                           style: textTheme.labelSmall,
                         ),
                       ],
@@ -296,7 +304,10 @@ class ItemDetailScreen extends StatelessWidget {
               Expanded(
                 child: StatTile(
                   label: 'Age',
-                  valueText: HomeDateUtils.ageLabel(item.purchaseDate, now: now),
+                  valueText: HomeDateUtils.ageLabel(
+                    item.purchaseDate,
+                    now: now,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -357,6 +368,43 @@ class ItemDetailScreen extends StatelessWidget {
               ),
             ),
           ],
+          const SizedBox(height: 14),
+          Builder(
+            builder: (context) {
+              final estimate = LifespanCalculator.estimate(
+                item,
+                now: controller.now,
+              );
+              final age = estimate.ageYears;
+              return Container(
+                padding: const EdgeInsets.all(14),
+                decoration: HomeTheme.cardDecoration(context),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Lifespan estimate · ${estimate.band.label}',
+                      style: textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      age == null
+                          ? 'Add a purchase date to estimate remaining life (expected ${estimate.expectedYears.round()} years for ${item.category.label}).'
+                          : 'Age ${age.toStringAsFixed(1)} of ${estimate.expectedYears.round()} expected years${estimate.currentValue == null ? '' : ' · estimated value ${controller.formatMoney(estimate.currentValue!)}'}${estimate.replacementCost == null ? '' : ' · replacement ~${controller.formatMoney(estimate.replacementCost!)}'}.',
+                      style: textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 10),
+                    LinearProgressIndicator(
+                      value: estimate.lifeUsedFraction,
+                      minHeight: 7,
+                      borderRadius: BorderRadius.circular(999),
+                      color: HomeColors.brass,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
           const SizedBox(height: HomeTheme.sectionGap),
           // Maintenance tasks section
           Row(
@@ -392,7 +440,10 @@ class ItemDetailScreen extends StatelessWidget {
                       item: item,
                       room: summary.room,
                       effectiveDueDate: eff,
-                      status: ScheduleCalculator.classifyDueStatus(eff, now: now),
+                      status: ScheduleCalculator.classifyDueStatus(
+                        eff,
+                        now: now,
+                      ),
                       daysFromToday: HomeDateUtils.daysBetween(now, eff),
                     );
                     return TaskRow(
@@ -402,7 +453,8 @@ class ItemDetailScreen extends StatelessWidget {
                       onActions: () => showTaskActionsSheet(
                         ctx,
                         tv,
-                        onCompleteWithUndo: () => _completeTaskWithUndo(ctx, tv),
+                        onCompleteWithUndo: () =>
+                            _completeTaskWithUndo(ctx, tv),
                         onSkipWithUndo: () => _skipTaskWithUndo(ctx, tv),
                       ),
                     );
@@ -480,7 +532,9 @@ class ItemDetailScreen extends StatelessWidget {
                         ),
                       ),
                       IconButton(
-                        tooltip: log.canUndoTaskState ? 'Undo entry' : 'Delete entry',
+                        tooltip: log.canUndoTaskState
+                            ? 'Undo entry'
+                            : 'Delete entry',
                         onPressed: () => controller.undoServiceLog(log.id),
                         icon: PhosphorIcon(
                           log.canUndoTaskState
