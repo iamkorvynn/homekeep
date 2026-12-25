@@ -1,17 +1,54 @@
-# homekeep
+# HomeKeep
 
-HomeKeep — offline-first home maintenance tracker.
+Offline-first home maintenance tracker built with Flutter, Material 3, and Drift/SQLite. Starts completely empty — no demo or fake data is ever pre-populated.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- **Rooms & areas CRUD** — Organise the home with selectable Phosphor icons, notes, item counts, and urgent-task counts. Deleting a room unassigns items, tasks, and logs (`ON DELETE SET NULL`) so appliance history and warranties are never lost.
+- **Appliances & home systems CRUD** — Track name, room, category (`appliance`, `hvac`, `plumbing`, `electrical`, `structure`, `security`, `other`), brand, model, serial number, purchase date, purchase price, warranty expiry date, local photo (`image_picker` with graceful glyph fallback), and notes. Supports archive/unarchive and delete with undo snapshot.
+- **Recurring maintenance tasks** — Attach tasks to items, rooms, or the whole home with repeat intervals in days, due status (`overdue` / `due today` / `upcoming`), snooze (+1/+3/+7/+14 days), skip (advances schedule and logs an auditable, undoable `wasSkipped = true` entry), and complete (atomically advances schedule and logs service history with snackbar undo).
+- **Tasks checklist** — Grouped Overdue / Due today / Upcoming view across all active items, rooms, and whole home.
+- **Service & repair history** — Log maintenance, repair, inspection, installation, and other work with cost, provider, and notes. Filterable global timeline and per-item history with undo/delete.
+- **Warranty expiry alerts** — Grouped Expired / ≤30 days / ≤90 days / Active alerts sorted by expiry date, plus dashboard counter and animated warranty ring on item detail.
+- **Documents & notes** — Attach manuals, receipts, warranties, invoices, certificates, and photos (via `image_picker`) or plain notes to any item.
+- **Search, filter & sort** — Search name, brand, model, serial, room, or category; filter by room, category, and archived state; sort by name, warranty expiry, next due, or recently added.
+- **Dashboard & charts** — Animated counters, urgent tasks first, upcoming preview, and hand-painted CustomPainter animated bar charts (upcoming tasks, spend by category, spend by provider).
+- **First-run flow & settings** — Animated splash mark, 3-step onboarding (persisted flag), system/light/dark theme, multi-currency selection with proper formatting (`USD`, `EUR`, `GBP`, `CAD`, `AUD`, `JPY`, `INR`), persisted reminder preference toggle, strict JSON backup export/import with schema and foreign-key validation, clear-all confirmation, and bundled licences screen.
 
-A few resources to get you started if this is your first Flutter project:
+## Stack
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **Flutter** 3.50.4 / **Dart** 3.14.4
+- **UI**: `material_ui ^1.1.0` (Material 3)
+- **Database**: `drift ^2.22.0` + `sqlite3_flutter_libs` (`PRAGMA foreign_keys = ON`)
+- **Media**: `image_picker` (local file paths only)
+- **Icons**: MIT-licensed Phosphor Icons via local shim (`lib/widgets/phosphor_shim.dart`, Flutter 3.50 compatible; zero Material `Icons.` usages)
+- **Fonts**: Sora (SIL OFL 1.1) & Manrope (SIL OFL 1.1), bundled locally
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Design System
+
+Locked palette from `DESIGN.md`:
+- Deep Slate `#22333B` (primary, headers, dark surfaces)
+- Brass `#C98A2B` (accent fills, rings, charts, icons ≥20dp) / Brass Deep `#8F5E14` (small text)
+- Stone `#E8E0D0` (card surfaces) / Paper `#FAF7F0` (background) / Ink `#1E2A30` (body text)
+- Moss `#5B7553` / Moss Deep `#3E5A38` (success) / Rust `#A63D2A` (overdue/danger)
+
+All onboarding and empty-state illustrations are hand-painted with `CustomPainter` in the locked palette.
+
+## Build & Run
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter analyze
+flutter test -j 1
+flutter build apk --release
+```
+
+Note: Release APKs are built via GitHub Actions (`.github/workflows/release-apk.yml`) using Temurin JDK 21 and Flutter 3.50.4.
+
+## Licences
+
+Bundled licence texts live in `assets/licenses/` and are viewable in-app under **Settings → Licences & about**:
+- `OFL_Sora.txt` — SIL Open Font License 1.1
+- `OFL_Manrope.txt` — SIL Open Font License 1.1
+- `LICENSE_Phosphor.txt` — MIT License
