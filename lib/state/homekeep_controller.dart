@@ -14,6 +14,9 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/budget.dart';
+import '../domain/logic/budget_calculator.dart';
+import '../data/budget_repository.dart';
 
 /// Reactive controller exposing derived HomeKeep state and mutations.
 class HomeKeepController extends ChangeNotifier {
@@ -33,6 +36,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<BudgetRecord> _budgets = const [];
 
   bool _isLoaded = false;
   int _loadedMask = 0;
@@ -74,6 +78,12 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchBudgets().listen((data) {
+        _budgets = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -105,6 +115,13 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<BudgetRecord> get budgets => _budgets;
+
+  List<BudgetStatus> get budgetStatuses =>
+      BudgetCalculator.statuses(_budgets, _serviceLogs, _items, now: now);
+
+  double get forecastNextMonthSpend =>
+      BudgetCalculator.forecastNextMonth(_serviceLogs, now: now);
 
   ThemeMode get themeMode {
     switch (_preferences.themeMode) {
@@ -344,6 +361,13 @@ class HomeKeepController extends ChangeNotifier {
 
   Future<void> setLargeText(bool enabled) =>
       _savePreferences(_preferences.copyWith(largeText: enabled));
+
+  Future<int> createBudget(BudgetDraft draft) => repository.createBudget(draft);
+
+  Future<void> updateBudget(int id, BudgetDraft draft) =>
+      repository.updateBudget(id, draft);
+
+  Future<void> deleteBudget(int id) => repository.deleteBudget(id);
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
