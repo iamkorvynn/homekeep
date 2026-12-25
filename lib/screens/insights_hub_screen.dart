@@ -9,6 +9,7 @@ import 'budgets_screen.dart';
 import 'claims_screen.dart';
 import 'contractors_screen.dart';
 import 'document_expiry_screen.dart';
+import 'deep_stats_screen.dart';
 import 'export_center_screen.dart';
 import 'lifespan_screen.dart';
 import 'consumables_screen.dart';
@@ -152,6 +153,14 @@ class InsightsHubScreen extends StatelessWidget {
             onTap: () => Navigator.of(
               context,
             ).push(HomePageRoute(builder: (_) => const ExportCenterScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.chartBar,
+            title: 'Deep stats',
+            subtitle:
+                'Risk ${controller.deepStats.overdueRiskScore}/100 · spend ${controller.formatMoney(controller.deepStats.spendThisYear)} this year',
+            onTap: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const DeepStatsScreen())),
           ),
           // __HUB_ENTRIES__
         ],
