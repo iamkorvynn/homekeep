@@ -13,6 +13,14 @@ First public release of **HomeKeep**, an offline-first home maintenance tracker 
 - **Dashboard & charts** featuring animated counters, urgent tasks first, and hand-painted animated bar charts (upcoming tasks, spend by category, spend by provider).
 - **Backup & preferences** with persisted light/dark/system theme, multi-currency formatting, reminder preference toggle, strict validated JSON export/import, and clear-all confirmation.
 - **Empty by design** — no demo, seed, or sample data is bundled.
+- **Insights hub** — budgets & cost forecasting, contractor directory,
+  warranty claims, lifespan/depreciation, seasonal checklist generator
+  (user-confirmed only), meter readings, consumables with low-stock alerts,
+  room inspections, safety checks, document expiry, project planner,
+  reminder digest with quiet hours, deep stats, accessibility settings,
+  saved filters, and photo timelines.
+- **Export & backups** — CSV for nine data sets, JSON backup format v2
+  (v1 still imports), and versioned on-device snapshots with restore.
 
 ## Design & Assets
 
@@ -23,7 +31,7 @@ First public release of **HomeKeep**, an offline-first home maintenance tracker 
 
 ## Verification
 
-- `flutter analyze`: No issues found (coordinator-verified)
-- `flutter test -j 1`: 305 tests passing (coordinator-verified)
-- Commits: 12 genuine conventional commits
+- `flutter analyze`: No issues found
+- `flutter test -j 1`: 408 tests passing
+- Commits: 195 genuine conventional commits
 - Built with Flutter 3.50.4 / Dart 3.14.4 and Temurin JDK 21 (CI).
