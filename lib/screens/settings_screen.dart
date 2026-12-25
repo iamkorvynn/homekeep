@@ -9,6 +9,7 @@ import '../theme/homekeep_theme.dart';
 import '../widgets/animated_primitives.dart';
 import '../widgets/phosphor_shim.dart';
 import 'about_licences_screen.dart';
+import 'reminders_screen.dart';
 
 /// App preferences, JSON backup export/import with strict validation, clear-all
 /// confirmation, and bundled licences link.
@@ -48,7 +49,9 @@ class SettingsScreen extends StatelessWidget {
               if (ctx.mounted) Navigator.of(ctx).pop();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Backup JSON copied to clipboard.')),
+                  const SnackBar(
+                    content: Text('Backup JSON copied to clipboard.'),
+                  ),
                 );
               }
             },
@@ -243,13 +246,42 @@ class SettingsScreen extends StatelessWidget {
                       color: scheme.onSurface,
                       duotoneSecondaryColor: HomeColors.brass,
                     ),
-                    title: Text('Reminder preference', style: textTheme.titleSmall),
+                    title: Text(
+                      'Reminder preference',
+                      style: textTheme.titleSmall,
+                    ),
                     subtitle: Text(
                       'Saved locally for future notification scheduling',
                       style: textTheme.bodySmall,
                     ),
                     value: prefs.notificationsEnabled,
                     onChanged: controller.setNotificationsEnabled,
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: PhosphorIcon(
+                      PhosphorIconsDuotone.bell,
+                      size: 22,
+                      color: scheme.onSurface,
+                      duotoneSecondaryColor: HomeColors.brass,
+                    ),
+                    title: Text(
+                      'Digest & quiet hours',
+                      style: textTheme.titleSmall,
+                    ),
+                    subtitle: Text(
+                      prefs.digestEnabled
+                          ? 'Daily digest on'
+                          : 'Daily digest off',
+                      style: textTheme.bodySmall,
+                    ),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      HomePageRoute(builder: (_) => const RemindersScreen()),
+                    ),
                   ),
                 ],
               ),
@@ -266,8 +298,14 @@ class SettingsScreen extends StatelessWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const PhosphorIcon(PhosphorIconsRegular.export, size: 20),
-                    title: Text('Export JSON backup', style: textTheme.titleSmall),
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.export,
+                      size: 20,
+                    ),
+                    title: Text(
+                      'Export JSON backup',
+                      style: textTheme.titleSmall,
+                    ),
                     subtitle: Text(
                       'View or copy all local records as JSON',
                       style: textTheme.bodySmall,
@@ -280,7 +318,10 @@ class SettingsScreen extends StatelessWidget {
                       PhosphorIconsRegular.downloadSimple,
                       size: 20,
                     ),
-                    title: Text('Import JSON backup', style: textTheme.titleSmall),
+                    title: Text(
+                      'Import JSON backup',
+                      style: textTheme.titleSmall,
+                    ),
                     subtitle: Text(
                       'Validate strictly and restore from backup text',
                       style: textTheme.bodySmall,
@@ -325,7 +366,10 @@ class SettingsScreen extends StatelessWidget {
                       PhosphorIconsRegular.fileText,
                       size: 20,
                     ),
-                    title: Text('Licences & about', style: textTheme.titleSmall),
+                    title: Text(
+                      'Licences & about',
+                      style: textTheme.titleSmall,
+                    ),
                     subtitle: Text(
                       'Sora, Manrope, and Phosphor Icons',
                       style: textTheme.bodySmall,
@@ -335,12 +379,17 @@ class SettingsScreen extends StatelessWidget {
                       size: 16,
                     ),
                     onTap: () => Navigator.of(context).push(
-                      HomePageRoute(builder: (_) => const AboutLicencesScreen()),
+                      HomePageRoute(
+                        builder: (_) => const AboutLicencesScreen(),
+                      ),
                     ),
                   ),
                   const Divider(),
                   ListTile(
-                    leading: const PhosphorIcon(PhosphorIconsRegular.info, size: 20),
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.info,
+                      size: 20,
+                    ),
                     title: Text('Version', style: textTheme.titleSmall),
                     trailing: Text(appVersion, style: textTheme.bodySmall),
                   ),
