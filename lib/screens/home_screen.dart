@@ -219,6 +219,52 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: 12),
+                FadeSlideEntrance(
+                  delay: const Duration(milliseconds: 60),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => Navigator.of(context).push(
+                      HomePageRoute(builder: (_) => const InsightsHubScreen()),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: HomeTheme.cardDecoration(context),
+                      child: Row(
+                        children: [
+                          const PhosphorIcon(
+                            PhosphorIconsRegular.bell,
+                            size: 24,
+                            color: HomeColors.brassDeep,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  controller.reminderDigest.isEmpty
+                                      ? 'Daily digest: all clear'
+                                      : 'Daily digest: ${controller.reminderDigest.totalCount} to review',
+                                  style: textTheme.titleSmall,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${controller.safetyAttentionCount} safety · ${controller.lowStockCount} low stock · ${controller.documentAttentionCount} documents · forecast ${controller.formatMoney(controller.forecastNextMonthSpend)} next month',
+                                  style: textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const PhosphorIcon(
+                            PhosphorIconsRegular.caretRight,
+                            size: 18,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: HomeTheme.sectionGap),
                 // Urgent tasks section first
                 _SectionHeader(
