@@ -6,6 +6,7 @@ import '../widgets/animated_primitives.dart';
 import '../widgets/module_widgets.dart';
 import '../widgets/phosphor_shim.dart';
 import 'budgets_screen.dart';
+import 'claims_screen.dart';
 import 'contractors_screen.dart';
 
 /// Hub for the expansion modules: money, people, home systems, planning,
@@ -47,6 +48,15 @@ class InsightsHubScreen extends StatelessWidget {
                 '${controller.contractors.length} providers · ${controller.contractorVisits.length} visits logged',
             onTap: () => Navigator.of(context)
                 .push(HomePageRoute(builder: (_) => const ContractorsScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.shieldCheck,
+            title: 'Warranty claims',
+            subtitle:
+                '${controller.openClaimCount} open of ${controller.claims.length} claims',
+            onTap: () =>
+                Navigator.of(context)
+                    .push(HomePageRoute(builder: (_) => const ClaimsScreen())),
           ),
           // __HUB_ENTRIES__
         ],
