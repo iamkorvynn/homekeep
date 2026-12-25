@@ -53,7 +53,7 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
 - **UI**: `material_ui ^1.1.0` (Material 3)
-- **Database**: `drift ^2.22.0` + `sqlite3_flutter_libs` (`PRAGMA foreign_keys = ON`)
+- **Database**: `drift ^2.22.0` + `sqlite3_flutter_libs` (`PRAGMA foreign_keys = ON`), schema v5 with sequential migrations from v1 (21 tables). See `ARCHITECTURE.md`, `USER_GUIDE.md`, and `CHANGELOG.md`.
 - **Media**: `image_picker` (local file paths only)
 - **Icons**: MIT-licensed Phosphor Icons via local shim (`lib/widgets/phosphor_shim.dart`, Flutter 3.50 compatible; zero Material `Icons.` usages)
 - **Fonts**: Sora (SIL OFL 1.1) & Manrope (SIL OFL 1.1), bundled locally

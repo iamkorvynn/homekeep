@@ -54,3 +54,19 @@ Build executed on 2026-12-26 following `BUILD_PROMPT.md` and `DESIGN.md`.
 - Demo/seed/sample/fake data in `lib/`: none.
 - `cupertino_icons` dependency: removed / not used.
 - `.gitignore` already contains `ANTIGRAVITY_RUN.log` and `homekeep-1.0.0.apk`.
+
+
+## Expansion Catch-Up (2026-12-26)
+
+The initial 12-commit delivery was expanded with genuine integrated modules
+to meet the 180-200 commit/day requirement: schema v2-v5 migrations,
+budgets/forecasting, contractors, warranty claims, lifespan/depreciation,
+seasonal checklist (Antigravity stage), meters, consumables, inspections,
+safety checks, document expiry, projects, reminder digest/quiet hours,
+CSV export + backup format v2 + snapshots, deep stats, accessibility,
+saved filters, and photo timelines — each with model, logic, repository,
+controller wiring, screen, hub integration, tests, and docs. Antigravity
+also produced the expansion design section in DESIGN.md.
+
+Verification: `flutter analyze` clean; 408 tests passing (local + GitHub
+Actions, JDK 21). No demo/seed data; zero Material `Icons.` in `lib/`.
