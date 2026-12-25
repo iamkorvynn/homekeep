@@ -14,6 +14,7 @@ import 'consumables_screen.dart';
 import 'inspections_screen.dart';
 import 'meters_screen.dart';
 import 'projects_screen.dart';
+import 'reminders_screen.dart';
 import 'safety_screen.dart';
 import 'seasonal_screen.dart';
 
@@ -133,6 +134,14 @@ class InsightsHubScreen extends StatelessWidget {
                 '${controller.projects.length} projects · ${controller.projectTasks.length} tasks',
             onTap: () => Navigator.of(context)
                 .push(HomePageRoute(builder: (_) => const ProjectsScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.bell,
+            title: 'Reminders & digest',
+            subtitle:
+                '${controller.reminderDigest.totalCount} items need attention today',
+            onTap: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const RemindersScreen())),
           ),
           // __HUB_ENTRIES__
         ],
