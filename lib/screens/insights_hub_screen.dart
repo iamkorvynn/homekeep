@@ -6,6 +6,7 @@ import '../widgets/animated_primitives.dart';
 import '../widgets/module_widgets.dart';
 import '../widgets/phosphor_shim.dart';
 import 'budgets_screen.dart';
+import 'contractors_screen.dart';
 
 /// Hub for the expansion modules: money, people, home systems, planning,
 /// and personalisation. Each entry shows a live count from real data.
@@ -37,6 +38,15 @@ class InsightsHubScreen extends StatelessWidget {
             onTap: () =>
                 Navigator.of(context)
                     .push(HomePageRoute(builder: (_) => const BudgetsScreen())),
+          ),
+          const ModuleSectionHeader(title: 'People'),
+          HubEntry(
+            icon: PhosphorIconsRegular.toolbox,
+            title: 'Contractors',
+            subtitle:
+                '${controller.contractors.length} providers · ${controller.contractorVisits.length} visits logged',
+            onTap: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const ContractorsScreen())),
           ),
           // __HUB_ENTRIES__
         ],
