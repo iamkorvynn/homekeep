@@ -901,6 +901,21 @@ class HomeKeepRepository {
   }
 
   Future<void> _clearAllRecordsInsideTransaction() async {
+    await db.delete(db.projectTasks).go();
+    await db.delete(db.projects).go();
+    await db.delete(db.contractorVisits).go();
+    await db.delete(db.contractors).go();
+    await db.delete(db.warrantyClaims).go();
+    await db.delete(db.safetyChecks).go();
+    await db.delete(db.expiringDocuments).go();
+    await db.delete(db.inspections).go();
+    await db.delete(db.seasonalPlans).go();
+    await db.delete(db.savedFilters).go();
+    await db.delete(db.itemPhotos).go();
+    await db.delete(db.backupSnapshots).go();
+    await db.delete(db.budgets).go();
+    await db.delete(db.meterReadings).go();
+    await db.delete(db.consumables).go();
     await db.delete(db.itemDocuments).go();
     await db.delete(db.serviceLogs).go();
     await db.delete(db.maintenanceTasks).go();
