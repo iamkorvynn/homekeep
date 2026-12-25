@@ -14,6 +14,8 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/meter_reading.dart';
+import '../data/meter_repository.dart';
 import '../domain/models/seasonal_plan.dart';
 import '../domain/logic/seasonal_checklist.dart';
 import '../data/seasonal_repository.dart';
@@ -46,6 +48,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<MeterReadingRecord> _meterReadings = const [];
   List<SeasonalPlanRecord> _seasonalPlans = const [];
   // Lifespan estimates derive from items; no extra stream needed.
   List<WarrantyClaimRecord> _claims = const [];
@@ -123,6 +126,12 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchMeterReadings().listen((data) {
+        _meterReadings = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -154,6 +163,8 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<MeterReadingRecord> get meterReadings => _meterReadings;
+
   List<SeasonalPlanRecord> get seasonalPlans => _seasonalPlans;
 
   List<LifespanEstimate> get lifespanEstimates =>
@@ -458,6 +469,11 @@ class HomeKeepController extends ChangeNotifier {
       repository.confirmSeasonalSuggestions(season: season, selected: selected);
 
   Future<void> deleteSeasonalPlan(int id) => repository.deleteSeasonalPlan(id);
+
+  Future<int> createMeterReading(MeterReadingDraft draft) =>
+      repository.createMeterReading(draft);
+
+  Future<void> deleteMeterReading(int id) => repository.deleteMeterReading(id);
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
