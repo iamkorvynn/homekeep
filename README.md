@@ -17,6 +17,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Budgets & cost forecasting** — Monthly limits for the whole home, a room, or a category, tracked against real service-log spend with pace forecasts, spend-history chart, trend-blended next-month forecast, and rest-of-year outlook (Insights hub).
 
+- **Contractor directory** — Providers by trade with phone/email, star ratings, favourites, search, and per-contractor visit history (cost, per-visit rating, linked item) ranked by blended rating.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
