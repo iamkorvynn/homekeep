@@ -14,6 +14,7 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/logic/lifespan_calculator.dart';
 import '../domain/models/warranty_claim.dart';
 import '../domain/logic/claim_calculator.dart';
 import '../data/claim_repository.dart';
@@ -42,6 +43,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  // Lifespan estimates derive from items; no extra stream needed.
   List<WarrantyClaimRecord> _claims = const [];
   List<ContractorRecord> _contractors = const [];
   List<ContractorVisitRecord> _contractorVisits = const [];
@@ -142,6 +144,9 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<LifespanEstimate> get lifespanEstimates =>
+      LifespanCalculator.estimates(_items, now: now);
+
   List<WarrantyClaimRecord> get claims => _claims;
 
   List<ClaimView> get claimViews => ClaimCalculator.views(_claims, _items);
