@@ -35,6 +35,7 @@ import '../domain/models/seasonal_plan.dart';
 import '../domain/logic/seasonal_checklist.dart';
 import '../data/seasonal_repository.dart';
 import '../domain/logic/lifespan_calculator.dart';
+import '../domain/logic/reminder_digest.dart';
 import '../domain/models/warranty_claim.dart';
 import '../domain/logic/claim_calculator.dart';
 import '../data/claim_repository.dart';
@@ -613,6 +614,50 @@ class HomeKeepController extends ChangeNotifier {
       repository.setProjectTaskDone(id, done: done);
 
   Future<void> deleteProjectTask(int id) => repository.deleteProjectTask(id);
+
+  /// Today's reminder digest assembled from every module's attention items.
+  ReminderDigest get reminderDigest {
+    return DigestBuilder.build(
+      now: now,
+      prefs: _preferences,
+      overdueTasks: activeTasks
+          .where((t) => t.status == DueStatus.overdue)
+          .map((t) => t.task.title)
+          .toList(),
+      dueTodayTasks: activeTasks
+          .where((t) => t.status == DueStatus.dueToday)
+          .map((t) => t.task.title)
+          .toList(),
+      warrantiesExpiringSoon: warrantyEntries
+          .where((e) => e.daysRemaining >= 0 && e.daysRemaining <= 30)
+          .map((e) => e.item.name)
+          .toList(),
+      safetyAttention: _safetyChecks
+          .where((c) => SafetyCalculator.statusOf(c, now: now).needsAttention)
+          .map((c) => c.name)
+          .toList(),
+      documentsAttention: _expiringDocuments
+          .where(
+            (d) =>
+                DocumentExpiryCalculator.statusOf(d, now) !=
+                ExpiryStatus.active,
+          )
+          .map((d) => d.title)
+          .toList(),
+      staleClaims: ClaimCalculator.staleOpenClaims(
+        _claims,
+        now: now,
+      ).map((c) => c.title).toList(),
+      lowStock: _consumables
+          .where((c) => c.isLowStock)
+          .map((c) => c.name)
+          .toList(),
+      overBudget: budgetStatuses
+          .where((s) => s.health == BudgetHealth.over)
+          .map((s) => s.budget.name)
+          .toList(),
+    );
+  }
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
