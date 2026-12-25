@@ -9,6 +9,7 @@ import 'budgets_screen.dart';
 import 'claims_screen.dart';
 import 'contractors_screen.dart';
 import 'lifespan_screen.dart';
+import 'meters_screen.dart';
 import 'seasonal_screen.dart';
 
 /// Hub for the expansion modules: money, people, home systems, planning,
@@ -76,6 +77,14 @@ class InsightsHubScreen extends StatelessWidget {
                 '${controller.seasonalPlans.length} checklists confirmed · suggestions need your approval',
             onTap: () => Navigator.of(context)
                 .push(HomePageRoute(builder: (_) => const SeasonalScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.lightning,
+            title: 'Meter readings',
+            subtitle: '${controller.meterReadings.length} readings logged',
+            onTap: () =>
+                Navigator.of(context)
+                    .push(HomePageRoute(builder: (_) => const MetersScreen())),
           ),
           // __HUB_ENTRIES__
         ],
