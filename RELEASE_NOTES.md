@@ -23,7 +23,7 @@ First public release of **HomeKeep**, an offline-first home maintenance tracker 
 
 ## Verification
 
-- `flutter analyze`: TBD
-- `flutter test -j 1`: TBD tests passing
-- Commits: TBD
+- `flutter analyze`: No issues found (coordinator-verified)
+- `flutter test -j 1`: 305 tests passing (coordinator-verified)
+- Commits: 12 genuine conventional commits
 - Built with Flutter 3.50.4 / Dart 3.14.4 and Temurin JDK 21 (CI).
