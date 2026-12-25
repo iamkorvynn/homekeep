@@ -12,6 +12,7 @@ import '../widgets/home_icons.dart';
 import '../widgets/home_illustrations.dart';
 import '../widgets/phosphor_shim.dart';
 import '../widgets/stat_tile.dart';
+import 'deep_stats_screen.dart';
 import 'form_sheets.dart';
 import 'settings_screen.dart';
 
@@ -48,10 +49,15 @@ class _HistoryStatsScreenState extends State<HistoryStatsScreen> {
             icon: const PhosphorIcon(PhosphorIconsBold.plus, size: 22),
           ),
           IconButton(
+            tooltip: 'Deep stats',
+            onPressed: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const DeepStatsScreen())),
+            icon: const PhosphorIcon(PhosphorIconsRegular.chartBar, size: 22),
+          ),
+          IconButton(
             tooltip: 'Settings',
-            onPressed: () => Navigator.of(context).push(
-              HomePageRoute(builder: (_) => const SettingsScreen()),
-            ),
+            onPressed: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const SettingsScreen())),
             icon: const PhosphorIcon(PhosphorIconsRegular.gear, size: 22),
           ),
           const SizedBox(width: 6),
@@ -61,8 +67,7 @@ class _HistoryStatsScreenState extends State<HistoryStatsScreen> {
           ? EmptyState(
               kind: HomeIllustrationKind.emptyHistory,
               title: 'No service history yet',
-              message:
-                  'Complete a task or log a repair, inspection, or installation to build your home timeline.',
+              message: 'Complete a task or log a repair, inspection, or installation to build your home timeline.',
               ctaLabel: 'Log service entry',
               onCta: () => showServiceLogFormSheet(context),
             )
