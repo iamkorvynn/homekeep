@@ -37,6 +37,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Project planner** — Renovation projects by room with status, budget, start/target dates, task checklists with estimated vs actual costs, committed-cost projection, progress, and overdue tracking.
 
+- **Reminder digest & quiet hours** — Cross-module daily digest (safety, overdue/due tasks, documents, warranties, stale claims, over-budget, low stock) sorted by urgency, with digest time, wrapping quiet-hours window, next-delivery computation, and copyable plain text.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
