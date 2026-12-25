@@ -14,6 +14,9 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/warranty_claim.dart';
+import '../domain/logic/claim_calculator.dart';
+import '../data/claim_repository.dart';
 import '../domain/models/contractor.dart';
 import '../domain/logic/contractor_calculator.dart';
 import '../data/contractor_repository.dart';
@@ -39,6 +42,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<WarrantyClaimRecord> _claims = const [];
   List<ContractorRecord> _contractors = const [];
   List<ContractorVisitRecord> _contractorVisits = const [];
   List<BudgetRecord> _budgets = const [];
@@ -101,6 +105,12 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchWarrantyClaims().listen((data) {
+        _claims = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -132,6 +142,12 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<WarrantyClaimRecord> get claims => _claims;
+
+  List<ClaimView> get claimViews => ClaimCalculator.views(_claims, _items);
+
+  int get openClaimCount => ClaimCalculator.openCount(_claims);
+
   List<ContractorRecord> get contractors => _contractors;
   List<ContractorVisitRecord> get contractorVisits => _contractorVisits;
 
@@ -405,6 +421,18 @@ class HomeKeepController extends ChangeNotifier {
 
   Future<void> deleteContractorVisit(int id) =>
       repository.deleteContractorVisit(id);
+
+  Future<int> createWarrantyClaim(WarrantyClaimDraft draft) =>
+      repository.createWarrantyClaim(draft);
+
+  Future<void> updateWarrantyClaim(int id, WarrantyClaimDraft draft) =>
+      repository.updateWarrantyClaim(id, draft);
+
+  Future<void> advanceClaimStatus(int id, ClaimStatus status) =>
+      repository.advanceClaimStatus(id, status);
+
+  Future<void> deleteWarrantyClaim(int id) =>
+      repository.deleteWarrantyClaim(id);
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
