@@ -153,8 +153,9 @@ abstract final class LifespanCalculator {
           ..sort((a, b) {
             final ar = a.remainingYears;
             final br = b.remainingYears;
-            if (ar == null && br == null)
+            if (ar == null && br == null) {
               return a.item.name.compareTo(b.item.name);
+            }
             if (ar == null) return 1;
             if (br == null) return -1;
             return ar.compareTo(br);
