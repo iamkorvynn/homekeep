@@ -14,6 +14,9 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/consumable.dart';
+import '../domain/logic/consumable_calculator.dart';
+import '../data/consumable_repository.dart';
 import '../domain/models/meter_reading.dart';
 import '../data/meter_repository.dart';
 import '../domain/models/seasonal_plan.dart';
@@ -48,6 +51,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<ConsumableRecord> _consumables = const [];
   List<MeterReadingRecord> _meterReadings = const [];
   List<SeasonalPlanRecord> _seasonalPlans = const [];
   // Lifespan estimates derive from items; no extra stream needed.
@@ -132,6 +136,12 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchConsumables().listen((data) {
+        _consumables = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -163,6 +173,10 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<ConsumableRecord> get consumables => _consumables;
+
+  int get lowStockCount => ConsumableCalculator.lowStockCount(_consumables);
+
   List<MeterReadingRecord> get meterReadings => _meterReadings;
 
   List<SeasonalPlanRecord> get seasonalPlans => _seasonalPlans;
@@ -474,6 +488,17 @@ class HomeKeepController extends ChangeNotifier {
       repository.createMeterReading(draft);
 
   Future<void> deleteMeterReading(int id) => repository.deleteMeterReading(id);
+
+  Future<int> createConsumable(ConsumableDraft draft) =>
+      repository.createConsumable(draft);
+
+  Future<void> updateConsumable(int id, ConsumableDraft draft) =>
+      repository.updateConsumable(id, draft);
+
+  Future<double> adjustConsumableQuantity(int id, double delta) =>
+      repository.adjustConsumableQuantity(id, delta);
+
+  Future<void> deleteConsumable(int id) => repository.deleteConsumable(id);
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
