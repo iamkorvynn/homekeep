@@ -25,6 +25,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Seasonal checklist generator** — Eight reviewable suggestions per season (HVAC, plumbing, exterior, safety…); tasks are created only for suggestions the user selects and confirms, with a plan history. Nothing is ever seeded.
 
+- **Meter readings** — Energy, water, and gas readings with per-period consumption chart, daily averages, cost estimates, trend direction, and 30-day projection (meter resets handled).
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
