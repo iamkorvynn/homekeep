@@ -312,6 +312,44 @@ class SeasonalPlans extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+
+/// User-saved item list filters.
+class SavedFilters extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 80)();
+  TextColumn get query => text().withDefault(const Constant(''))();
+  IntColumn get roomId =>
+      integer().nullable().references(Rooms, #id, onDelete: KeyAction.setNull)();
+  TextColumn get category => text().nullable()();
+  TextColumn get sortKey => text().withDefault(const Constant('name'))();
+  BoolColumn get includeArchived =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Photo timeline entries attached to an item (local file paths only).
+@TableIndex(name: 'idx_item_photos_item', columns: {#itemId})
+@TableIndex(name: 'idx_item_photos_taken_at', columns: {#takenAt})
+class ItemPhotos extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get itemId =>
+      integer().references(HomeItems, #id, onDelete: KeyAction.cascade)();
+  TextColumn get photoPath => text()();
+  TextColumn get caption => text().nullable()();
+  DateTimeColumn get takenAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Metadata for versioned backup snapshots kept on device.
+class BackupSnapshots extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get label => text().withLength(min: 1, max: 100)();
+  IntColumn get schemaVersion => integer()();
+  IntColumn get recordCount => integer().withDefault(const Constant(0))();
+  TextColumn get payload => text()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 /// Singleton user preferences row (id = 1).
 class AppSettings extends Table {
   IntColumn get id => integer()();
@@ -321,6 +359,14 @@ class AppSettings extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get onboardingCompleted =>
       boolean().withDefault(const Constant(false))();
+  BoolColumn get digestEnabled =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get digestHour => integer().withDefault(const Constant(8))();
+  IntColumn get quietStartHour => integer().withDefault(const Constant(22))();
+  IntColumn get quietEndHour => integer().withDefault(const Constant(7))();
+  BoolColumn get reduceMotion =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get largeText => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -347,6 +393,9 @@ class AppSettings extends Table {
     ProjectTasks,
     Inspections,
     SeasonalPlans,
+    SavedFilters,
+    ItemPhotos,
+    BackupSnapshots,
   ],
 )
 class HomeKeepDatabase extends _$HomeKeepDatabase {
@@ -360,7 +409,7 @@ class HomeKeepDatabase extends _$HomeKeepDatabase {
   factory HomeKeepDatabase.persistent() => HomeKeepDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -389,6 +438,17 @@ class HomeKeepDatabase extends _$HomeKeepDatabase {
             await m.createTable(projectTasks);
             await m.createTable(inspections);
             await m.createTable(seasonalPlans);
+          }
+          if (from < 5) {
+            await m.createTable(savedFilters);
+            await m.createTable(itemPhotos);
+            await m.createTable(backupSnapshots);
+            await m.addColumn(appSettings, appSettings.digestEnabled);
+            await m.addColumn(appSettings, appSettings.digestHour);
+            await m.addColumn(appSettings, appSettings.quietStartHour);
+            await m.addColumn(appSettings, appSettings.quietEndHour);
+            await m.addColumn(appSettings, appSettings.reduceMotion);
+            await m.addColumn(appSettings, appSettings.largeText);
           }
         },
         beforeOpen: (details) async {

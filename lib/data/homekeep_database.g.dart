@@ -3361,6 +3361,87 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _digestEnabledMeta = const VerificationMeta(
+    'digestEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> digestEnabled = GeneratedColumn<bool>(
+    'digest_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("digest_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _digestHourMeta = const VerificationMeta(
+    'digestHour',
+  );
+  @override
+  late final GeneratedColumn<int> digestHour = GeneratedColumn<int>(
+    'digest_hour',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(8),
+  );
+  static const VerificationMeta _quietStartHourMeta = const VerificationMeta(
+    'quietStartHour',
+  );
+  @override
+  late final GeneratedColumn<int> quietStartHour = GeneratedColumn<int>(
+    'quiet_start_hour',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(22),
+  );
+  static const VerificationMeta _quietEndHourMeta = const VerificationMeta(
+    'quietEndHour',
+  );
+  @override
+  late final GeneratedColumn<int> quietEndHour = GeneratedColumn<int>(
+    'quiet_end_hour',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(7),
+  );
+  static const VerificationMeta _reduceMotionMeta = const VerificationMeta(
+    'reduceMotion',
+  );
+  @override
+  late final GeneratedColumn<bool> reduceMotion = GeneratedColumn<bool>(
+    'reduce_motion',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reduce_motion" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _largeTextMeta = const VerificationMeta(
+    'largeText',
+  );
+  @override
+  late final GeneratedColumn<bool> largeText = GeneratedColumn<bool>(
+    'large_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("large_text" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3368,6 +3449,12 @@ class $AppSettingsTable extends AppSettings
     currency,
     notificationsEnabled,
     onboardingCompleted,
+    digestEnabled,
+    digestHour,
+    quietStartHour,
+    quietEndHour,
+    reduceMotion,
+    largeText,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3414,6 +3501,54 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('digest_enabled')) {
+      context.handle(
+        _digestEnabledMeta,
+        digestEnabled.isAcceptableOrUnknown(
+          data['digest_enabled']!,
+          _digestEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('digest_hour')) {
+      context.handle(
+        _digestHourMeta,
+        digestHour.isAcceptableOrUnknown(data['digest_hour']!, _digestHourMeta),
+      );
+    }
+    if (data.containsKey('quiet_start_hour')) {
+      context.handle(
+        _quietStartHourMeta,
+        quietStartHour.isAcceptableOrUnknown(
+          data['quiet_start_hour']!,
+          _quietStartHourMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quiet_end_hour')) {
+      context.handle(
+        _quietEndHourMeta,
+        quietEndHour.isAcceptableOrUnknown(
+          data['quiet_end_hour']!,
+          _quietEndHourMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reduce_motion')) {
+      context.handle(
+        _reduceMotionMeta,
+        reduceMotion.isAcceptableOrUnknown(
+          data['reduce_motion']!,
+          _reduceMotionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('large_text')) {
+      context.handle(
+        _largeTextMeta,
+        largeText.isAcceptableOrUnknown(data['large_text']!, _largeTextMeta),
+      );
+    }
     return context;
   }
 
@@ -3443,6 +3578,30 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.bool,
         data['${effectivePrefix}onboarding_completed'],
       )!,
+      digestEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}digest_enabled'],
+      )!,
+      digestHour: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}digest_hour'],
+      )!,
+      quietStartHour: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quiet_start_hour'],
+      )!,
+      quietEndHour: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quiet_end_hour'],
+      )!,
+      reduceMotion: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reduce_motion'],
+      )!,
+      largeText: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}large_text'],
+      )!,
     );
   }
 
@@ -3458,12 +3617,24 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   final String currency;
   final bool notificationsEnabled;
   final bool onboardingCompleted;
+  final bool digestEnabled;
+  final int digestHour;
+  final int quietStartHour;
+  final int quietEndHour;
+  final bool reduceMotion;
+  final bool largeText;
   const AppSetting({
     required this.id,
     required this.themeMode,
     required this.currency,
     required this.notificationsEnabled,
     required this.onboardingCompleted,
+    required this.digestEnabled,
+    required this.digestHour,
+    required this.quietStartHour,
+    required this.quietEndHour,
+    required this.reduceMotion,
+    required this.largeText,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3473,6 +3644,12 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     map['currency'] = Variable<String>(currency);
     map['notifications_enabled'] = Variable<bool>(notificationsEnabled);
     map['onboarding_completed'] = Variable<bool>(onboardingCompleted);
+    map['digest_enabled'] = Variable<bool>(digestEnabled);
+    map['digest_hour'] = Variable<int>(digestHour);
+    map['quiet_start_hour'] = Variable<int>(quietStartHour);
+    map['quiet_end_hour'] = Variable<int>(quietEndHour);
+    map['reduce_motion'] = Variable<bool>(reduceMotion);
+    map['large_text'] = Variable<bool>(largeText);
     return map;
   }
 
@@ -3483,6 +3660,12 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       currency: Value(currency),
       notificationsEnabled: Value(notificationsEnabled),
       onboardingCompleted: Value(onboardingCompleted),
+      digestEnabled: Value(digestEnabled),
+      digestHour: Value(digestHour),
+      quietStartHour: Value(quietStartHour),
+      quietEndHour: Value(quietEndHour),
+      reduceMotion: Value(reduceMotion),
+      largeText: Value(largeText),
     );
   }
 
@@ -3501,6 +3684,12 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       onboardingCompleted: serializer.fromJson<bool>(
         json['onboardingCompleted'],
       ),
+      digestEnabled: serializer.fromJson<bool>(json['digestEnabled']),
+      digestHour: serializer.fromJson<int>(json['digestHour']),
+      quietStartHour: serializer.fromJson<int>(json['quietStartHour']),
+      quietEndHour: serializer.fromJson<int>(json['quietEndHour']),
+      reduceMotion: serializer.fromJson<bool>(json['reduceMotion']),
+      largeText: serializer.fromJson<bool>(json['largeText']),
     );
   }
   @override
@@ -3512,6 +3701,12 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       'currency': serializer.toJson<String>(currency),
       'notificationsEnabled': serializer.toJson<bool>(notificationsEnabled),
       'onboardingCompleted': serializer.toJson<bool>(onboardingCompleted),
+      'digestEnabled': serializer.toJson<bool>(digestEnabled),
+      'digestHour': serializer.toJson<int>(digestHour),
+      'quietStartHour': serializer.toJson<int>(quietStartHour),
+      'quietEndHour': serializer.toJson<int>(quietEndHour),
+      'reduceMotion': serializer.toJson<bool>(reduceMotion),
+      'largeText': serializer.toJson<bool>(largeText),
     };
   }
 
@@ -3521,12 +3716,24 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     String? currency,
     bool? notificationsEnabled,
     bool? onboardingCompleted,
+    bool? digestEnabled,
+    int? digestHour,
+    int? quietStartHour,
+    int? quietEndHour,
+    bool? reduceMotion,
+    bool? largeText,
   }) => AppSetting(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
     currency: currency ?? this.currency,
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+    digestEnabled: digestEnabled ?? this.digestEnabled,
+    digestHour: digestHour ?? this.digestHour,
+    quietStartHour: quietStartHour ?? this.quietStartHour,
+    quietEndHour: quietEndHour ?? this.quietEndHour,
+    reduceMotion: reduceMotion ?? this.reduceMotion,
+    largeText: largeText ?? this.largeText,
   );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
     return AppSetting(
@@ -3539,6 +3746,22 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       onboardingCompleted: data.onboardingCompleted.present
           ? data.onboardingCompleted.value
           : this.onboardingCompleted,
+      digestEnabled: data.digestEnabled.present
+          ? data.digestEnabled.value
+          : this.digestEnabled,
+      digestHour: data.digestHour.present
+          ? data.digestHour.value
+          : this.digestHour,
+      quietStartHour: data.quietStartHour.present
+          ? data.quietStartHour.value
+          : this.quietStartHour,
+      quietEndHour: data.quietEndHour.present
+          ? data.quietEndHour.value
+          : this.quietEndHour,
+      reduceMotion: data.reduceMotion.present
+          ? data.reduceMotion.value
+          : this.reduceMotion,
+      largeText: data.largeText.present ? data.largeText.value : this.largeText,
     );
   }
 
@@ -3549,7 +3772,13 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ..write('themeMode: $themeMode, ')
           ..write('currency: $currency, ')
           ..write('notificationsEnabled: $notificationsEnabled, ')
-          ..write('onboardingCompleted: $onboardingCompleted')
+          ..write('onboardingCompleted: $onboardingCompleted, ')
+          ..write('digestEnabled: $digestEnabled, ')
+          ..write('digestHour: $digestHour, ')
+          ..write('quietStartHour: $quietStartHour, ')
+          ..write('quietEndHour: $quietEndHour, ')
+          ..write('reduceMotion: $reduceMotion, ')
+          ..write('largeText: $largeText')
           ..write(')'))
         .toString();
   }
@@ -3561,6 +3790,12 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     currency,
     notificationsEnabled,
     onboardingCompleted,
+    digestEnabled,
+    digestHour,
+    quietStartHour,
+    quietEndHour,
+    reduceMotion,
+    largeText,
   );
   @override
   bool operator ==(Object other) =>
@@ -3570,7 +3805,13 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           other.themeMode == this.themeMode &&
           other.currency == this.currency &&
           other.notificationsEnabled == this.notificationsEnabled &&
-          other.onboardingCompleted == this.onboardingCompleted);
+          other.onboardingCompleted == this.onboardingCompleted &&
+          other.digestEnabled == this.digestEnabled &&
+          other.digestHour == this.digestHour &&
+          other.quietStartHour == this.quietStartHour &&
+          other.quietEndHour == this.quietEndHour &&
+          other.reduceMotion == this.reduceMotion &&
+          other.largeText == this.largeText);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
@@ -3579,12 +3820,24 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<String> currency;
   final Value<bool> notificationsEnabled;
   final Value<bool> onboardingCompleted;
+  final Value<bool> digestEnabled;
+  final Value<int> digestHour;
+  final Value<int> quietStartHour;
+  final Value<int> quietEndHour;
+  final Value<bool> reduceMotion;
+  final Value<bool> largeText;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
     this.currency = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
+    this.digestEnabled = const Value.absent(),
+    this.digestHour = const Value.absent(),
+    this.quietStartHour = const Value.absent(),
+    this.quietEndHour = const Value.absent(),
+    this.reduceMotion = const Value.absent(),
+    this.largeText = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -3592,6 +3845,12 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.currency = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
+    this.digestEnabled = const Value.absent(),
+    this.digestHour = const Value.absent(),
+    this.quietStartHour = const Value.absent(),
+    this.quietEndHour = const Value.absent(),
+    this.reduceMotion = const Value.absent(),
+    this.largeText = const Value.absent(),
   });
   static Insertable<AppSetting> custom({
     Expression<int>? id,
@@ -3599,6 +3858,12 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Expression<String>? currency,
     Expression<bool>? notificationsEnabled,
     Expression<bool>? onboardingCompleted,
+    Expression<bool>? digestEnabled,
+    Expression<int>? digestHour,
+    Expression<int>? quietStartHour,
+    Expression<int>? quietEndHour,
+    Expression<bool>? reduceMotion,
+    Expression<bool>? largeText,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3608,6 +3873,12 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
         'notifications_enabled': notificationsEnabled,
       if (onboardingCompleted != null)
         'onboarding_completed': onboardingCompleted,
+      if (digestEnabled != null) 'digest_enabled': digestEnabled,
+      if (digestHour != null) 'digest_hour': digestHour,
+      if (quietStartHour != null) 'quiet_start_hour': quietStartHour,
+      if (quietEndHour != null) 'quiet_end_hour': quietEndHour,
+      if (reduceMotion != null) 'reduce_motion': reduceMotion,
+      if (largeText != null) 'large_text': largeText,
     });
   }
 
@@ -3617,6 +3888,12 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Value<String>? currency,
     Value<bool>? notificationsEnabled,
     Value<bool>? onboardingCompleted,
+    Value<bool>? digestEnabled,
+    Value<int>? digestHour,
+    Value<int>? quietStartHour,
+    Value<int>? quietEndHour,
+    Value<bool>? reduceMotion,
+    Value<bool>? largeText,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -3624,6 +3901,12 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       currency: currency ?? this.currency,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      digestEnabled: digestEnabled ?? this.digestEnabled,
+      digestHour: digestHour ?? this.digestHour,
+      quietStartHour: quietStartHour ?? this.quietStartHour,
+      quietEndHour: quietEndHour ?? this.quietEndHour,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
+      largeText: largeText ?? this.largeText,
     );
   }
 
@@ -3645,6 +3928,24 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     if (onboardingCompleted.present) {
       map['onboarding_completed'] = Variable<bool>(onboardingCompleted.value);
     }
+    if (digestEnabled.present) {
+      map['digest_enabled'] = Variable<bool>(digestEnabled.value);
+    }
+    if (digestHour.present) {
+      map['digest_hour'] = Variable<int>(digestHour.value);
+    }
+    if (quietStartHour.present) {
+      map['quiet_start_hour'] = Variable<int>(quietStartHour.value);
+    }
+    if (quietEndHour.present) {
+      map['quiet_end_hour'] = Variable<int>(quietEndHour.value);
+    }
+    if (reduceMotion.present) {
+      map['reduce_motion'] = Variable<bool>(reduceMotion.value);
+    }
+    if (largeText.present) {
+      map['large_text'] = Variable<bool>(largeText.value);
+    }
     return map;
   }
 
@@ -3655,7 +3956,13 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
           ..write('themeMode: $themeMode, ')
           ..write('currency: $currency, ')
           ..write('notificationsEnabled: $notificationsEnabled, ')
-          ..write('onboardingCompleted: $onboardingCompleted')
+          ..write('onboardingCompleted: $onboardingCompleted, ')
+          ..write('digestEnabled: $digestEnabled, ')
+          ..write('digestHour: $digestHour, ')
+          ..write('quietStartHour: $quietStartHour, ')
+          ..write('quietEndHour: $quietEndHour, ')
+          ..write('reduceMotion: $reduceMotion, ')
+          ..write('largeText: $largeText')
           ..write(')'))
         .toString();
   }
@@ -10781,6 +11088,1325 @@ class SeasonalPlansCompanion extends UpdateCompanion<SeasonalPlan> {
   }
 }
 
+class $SavedFiltersTable extends SavedFilters
+    with TableInfo<$SavedFiltersTable, SavedFilter> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedFiltersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 80,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _queryMeta = const VerificationMeta('query');
+  @override
+  late final GeneratedColumn<String> query = GeneratedColumn<String>(
+    'query',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _roomIdMeta = const VerificationMeta('roomId');
+  @override
+  late final GeneratedColumn<int> roomId = GeneratedColumn<int>(
+    'room_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES rooms (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortKeyMeta = const VerificationMeta(
+    'sortKey',
+  );
+  @override
+  late final GeneratedColumn<String> sortKey = GeneratedColumn<String>(
+    'sort_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('name'),
+  );
+  static const VerificationMeta _includeArchivedMeta = const VerificationMeta(
+    'includeArchived',
+  );
+  @override
+  late final GeneratedColumn<bool> includeArchived = GeneratedColumn<bool>(
+    'include_archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("include_archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    query,
+    roomId,
+    category,
+    sortKey,
+    includeArchived,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_filters';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedFilter> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('query')) {
+      context.handle(
+        _queryMeta,
+        query.isAcceptableOrUnknown(data['query']!, _queryMeta),
+      );
+    }
+    if (data.containsKey('room_id')) {
+      context.handle(
+        _roomIdMeta,
+        roomId.isAcceptableOrUnknown(data['room_id']!, _roomIdMeta),
+      );
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    }
+    if (data.containsKey('sort_key')) {
+      context.handle(
+        _sortKeyMeta,
+        sortKey.isAcceptableOrUnknown(data['sort_key']!, _sortKeyMeta),
+      );
+    }
+    if (data.containsKey('include_archived')) {
+      context.handle(
+        _includeArchivedMeta,
+        includeArchived.isAcceptableOrUnknown(
+          data['include_archived']!,
+          _includeArchivedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavedFilter map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedFilter(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      query: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}query'],
+      )!,
+      roomId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}room_id'],
+      ),
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      ),
+      sortKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sort_key'],
+      )!,
+      includeArchived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}include_archived'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SavedFiltersTable createAlias(String alias) {
+    return $SavedFiltersTable(attachedDatabase, alias);
+  }
+}
+
+class SavedFilter extends DataClass implements Insertable<SavedFilter> {
+  final int id;
+  final String name;
+  final String query;
+  final int? roomId;
+  final String? category;
+  final String sortKey;
+  final bool includeArchived;
+  final DateTime createdAt;
+  const SavedFilter({
+    required this.id,
+    required this.name,
+    required this.query,
+    this.roomId,
+    this.category,
+    required this.sortKey,
+    required this.includeArchived,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['query'] = Variable<String>(query);
+    if (!nullToAbsent || roomId != null) {
+      map['room_id'] = Variable<int>(roomId);
+    }
+    if (!nullToAbsent || category != null) {
+      map['category'] = Variable<String>(category);
+    }
+    map['sort_key'] = Variable<String>(sortKey);
+    map['include_archived'] = Variable<bool>(includeArchived);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SavedFiltersCompanion toCompanion(bool nullToAbsent) {
+    return SavedFiltersCompanion(
+      id: Value(id),
+      name: Value(name),
+      query: Value(query),
+      roomId: roomId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(roomId),
+      category: category == null && nullToAbsent
+          ? const Value.absent()
+          : Value(category),
+      sortKey: Value(sortKey),
+      includeArchived: Value(includeArchived),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SavedFilter.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedFilter(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      query: serializer.fromJson<String>(json['query']),
+      roomId: serializer.fromJson<int?>(json['roomId']),
+      category: serializer.fromJson<String?>(json['category']),
+      sortKey: serializer.fromJson<String>(json['sortKey']),
+      includeArchived: serializer.fromJson<bool>(json['includeArchived']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'query': serializer.toJson<String>(query),
+      'roomId': serializer.toJson<int?>(roomId),
+      'category': serializer.toJson<String?>(category),
+      'sortKey': serializer.toJson<String>(sortKey),
+      'includeArchived': serializer.toJson<bool>(includeArchived),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SavedFilter copyWith({
+    int? id,
+    String? name,
+    String? query,
+    Value<int?> roomId = const Value.absent(),
+    Value<String?> category = const Value.absent(),
+    String? sortKey,
+    bool? includeArchived,
+    DateTime? createdAt,
+  }) => SavedFilter(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    query: query ?? this.query,
+    roomId: roomId.present ? roomId.value : this.roomId,
+    category: category.present ? category.value : this.category,
+    sortKey: sortKey ?? this.sortKey,
+    includeArchived: includeArchived ?? this.includeArchived,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SavedFilter copyWithCompanion(SavedFiltersCompanion data) {
+    return SavedFilter(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      query: data.query.present ? data.query.value : this.query,
+      roomId: data.roomId.present ? data.roomId.value : this.roomId,
+      category: data.category.present ? data.category.value : this.category,
+      sortKey: data.sortKey.present ? data.sortKey.value : this.sortKey,
+      includeArchived: data.includeArchived.present
+          ? data.includeArchived.value
+          : this.includeArchived,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedFilter(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('query: $query, ')
+          ..write('roomId: $roomId, ')
+          ..write('category: $category, ')
+          ..write('sortKey: $sortKey, ')
+          ..write('includeArchived: $includeArchived, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    query,
+    roomId,
+    category,
+    sortKey,
+    includeArchived,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedFilter &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.query == this.query &&
+          other.roomId == this.roomId &&
+          other.category == this.category &&
+          other.sortKey == this.sortKey &&
+          other.includeArchived == this.includeArchived &&
+          other.createdAt == this.createdAt);
+}
+
+class SavedFiltersCompanion extends UpdateCompanion<SavedFilter> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> query;
+  final Value<int?> roomId;
+  final Value<String?> category;
+  final Value<String> sortKey;
+  final Value<bool> includeArchived;
+  final Value<DateTime> createdAt;
+  const SavedFiltersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.query = const Value.absent(),
+    this.roomId = const Value.absent(),
+    this.category = const Value.absent(),
+    this.sortKey = const Value.absent(),
+    this.includeArchived = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SavedFiltersCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.query = const Value.absent(),
+    this.roomId = const Value.absent(),
+    this.category = const Value.absent(),
+    this.sortKey = const Value.absent(),
+    this.includeArchived = const Value.absent(),
+    required DateTime createdAt,
+  }) : name = Value(name),
+       createdAt = Value(createdAt);
+  static Insertable<SavedFilter> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? query,
+    Expression<int>? roomId,
+    Expression<String>? category,
+    Expression<String>? sortKey,
+    Expression<bool>? includeArchived,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (query != null) 'query': query,
+      if (roomId != null) 'room_id': roomId,
+      if (category != null) 'category': category,
+      if (sortKey != null) 'sort_key': sortKey,
+      if (includeArchived != null) 'include_archived': includeArchived,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SavedFiltersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? query,
+    Value<int?>? roomId,
+    Value<String?>? category,
+    Value<String>? sortKey,
+    Value<bool>? includeArchived,
+    Value<DateTime>? createdAt,
+  }) {
+    return SavedFiltersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      query: query ?? this.query,
+      roomId: roomId ?? this.roomId,
+      category: category ?? this.category,
+      sortKey: sortKey ?? this.sortKey,
+      includeArchived: includeArchived ?? this.includeArchived,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (query.present) {
+      map['query'] = Variable<String>(query.value);
+    }
+    if (roomId.present) {
+      map['room_id'] = Variable<int>(roomId.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (sortKey.present) {
+      map['sort_key'] = Variable<String>(sortKey.value);
+    }
+    if (includeArchived.present) {
+      map['include_archived'] = Variable<bool>(includeArchived.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedFiltersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('query: $query, ')
+          ..write('roomId: $roomId, ')
+          ..write('category: $category, ')
+          ..write('sortKey: $sortKey, ')
+          ..write('includeArchived: $includeArchived, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ItemPhotosTable extends ItemPhotos
+    with TableInfo<$ItemPhotosTable, ItemPhoto> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ItemPhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<int> itemId = GeneratedColumn<int>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES home_items (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _photoPathMeta = const VerificationMeta(
+    'photoPath',
+  );
+  @override
+  late final GeneratedColumn<String> photoPath = GeneratedColumn<String>(
+    'photo_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _captionMeta = const VerificationMeta(
+    'caption',
+  );
+  @override
+  late final GeneratedColumn<String> caption = GeneratedColumn<String>(
+    'caption',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _takenAtMeta = const VerificationMeta(
+    'takenAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> takenAt = GeneratedColumn<DateTime>(
+    'taken_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    itemId,
+    photoPath,
+    caption,
+    takenAt,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'item_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ItemPhoto> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('photo_path')) {
+      context.handle(
+        _photoPathMeta,
+        photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_photoPathMeta);
+    }
+    if (data.containsKey('caption')) {
+      context.handle(
+        _captionMeta,
+        caption.isAcceptableOrUnknown(data['caption']!, _captionMeta),
+      );
+    }
+    if (data.containsKey('taken_at')) {
+      context.handle(
+        _takenAtMeta,
+        takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_takenAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ItemPhoto map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ItemPhoto(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}item_id'],
+      )!,
+      photoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_path'],
+      )!,
+      caption: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}caption'],
+      ),
+      takenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}taken_at'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ItemPhotosTable createAlias(String alias) {
+    return $ItemPhotosTable(attachedDatabase, alias);
+  }
+}
+
+class ItemPhoto extends DataClass implements Insertable<ItemPhoto> {
+  final int id;
+  final int itemId;
+  final String photoPath;
+  final String? caption;
+  final DateTime takenAt;
+  final DateTime createdAt;
+  const ItemPhoto({
+    required this.id,
+    required this.itemId,
+    required this.photoPath,
+    this.caption,
+    required this.takenAt,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['item_id'] = Variable<int>(itemId);
+    map['photo_path'] = Variable<String>(photoPath);
+    if (!nullToAbsent || caption != null) {
+      map['caption'] = Variable<String>(caption);
+    }
+    map['taken_at'] = Variable<DateTime>(takenAt);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ItemPhotosCompanion toCompanion(bool nullToAbsent) {
+    return ItemPhotosCompanion(
+      id: Value(id),
+      itemId: Value(itemId),
+      photoPath: Value(photoPath),
+      caption: caption == null && nullToAbsent
+          ? const Value.absent()
+          : Value(caption),
+      takenAt: Value(takenAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ItemPhoto.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ItemPhoto(
+      id: serializer.fromJson<int>(json['id']),
+      itemId: serializer.fromJson<int>(json['itemId']),
+      photoPath: serializer.fromJson<String>(json['photoPath']),
+      caption: serializer.fromJson<String?>(json['caption']),
+      takenAt: serializer.fromJson<DateTime>(json['takenAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'itemId': serializer.toJson<int>(itemId),
+      'photoPath': serializer.toJson<String>(photoPath),
+      'caption': serializer.toJson<String?>(caption),
+      'takenAt': serializer.toJson<DateTime>(takenAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ItemPhoto copyWith({
+    int? id,
+    int? itemId,
+    String? photoPath,
+    Value<String?> caption = const Value.absent(),
+    DateTime? takenAt,
+    DateTime? createdAt,
+  }) => ItemPhoto(
+    id: id ?? this.id,
+    itemId: itemId ?? this.itemId,
+    photoPath: photoPath ?? this.photoPath,
+    caption: caption.present ? caption.value : this.caption,
+    takenAt: takenAt ?? this.takenAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ItemPhoto copyWithCompanion(ItemPhotosCompanion data) {
+    return ItemPhoto(
+      id: data.id.present ? data.id.value : this.id,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
+      caption: data.caption.present ? data.caption.value : this.caption,
+      takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemPhoto(')
+          ..write('id: $id, ')
+          ..write('itemId: $itemId, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('caption: $caption, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, itemId, photoPath, caption, takenAt, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ItemPhoto &&
+          other.id == this.id &&
+          other.itemId == this.itemId &&
+          other.photoPath == this.photoPath &&
+          other.caption == this.caption &&
+          other.takenAt == this.takenAt &&
+          other.createdAt == this.createdAt);
+}
+
+class ItemPhotosCompanion extends UpdateCompanion<ItemPhoto> {
+  final Value<int> id;
+  final Value<int> itemId;
+  final Value<String> photoPath;
+  final Value<String?> caption;
+  final Value<DateTime> takenAt;
+  final Value<DateTime> createdAt;
+  const ItemPhotosCompanion({
+    this.id = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.caption = const Value.absent(),
+    this.takenAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  ItemPhotosCompanion.insert({
+    this.id = const Value.absent(),
+    required int itemId,
+    required String photoPath,
+    this.caption = const Value.absent(),
+    required DateTime takenAt,
+    required DateTime createdAt,
+  }) : itemId = Value(itemId),
+       photoPath = Value(photoPath),
+       takenAt = Value(takenAt),
+       createdAt = Value(createdAt);
+  static Insertable<ItemPhoto> custom({
+    Expression<int>? id,
+    Expression<int>? itemId,
+    Expression<String>? photoPath,
+    Expression<String>? caption,
+    Expression<DateTime>? takenAt,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (itemId != null) 'item_id': itemId,
+      if (photoPath != null) 'photo_path': photoPath,
+      if (caption != null) 'caption': caption,
+      if (takenAt != null) 'taken_at': takenAt,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  ItemPhotosCompanion copyWith({
+    Value<int>? id,
+    Value<int>? itemId,
+    Value<String>? photoPath,
+    Value<String?>? caption,
+    Value<DateTime>? takenAt,
+    Value<DateTime>? createdAt,
+  }) {
+    return ItemPhotosCompanion(
+      id: id ?? this.id,
+      itemId: itemId ?? this.itemId,
+      photoPath: photoPath ?? this.photoPath,
+      caption: caption ?? this.caption,
+      takenAt: takenAt ?? this.takenAt,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<int>(itemId.value);
+    }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
+    if (caption.present) {
+      map['caption'] = Variable<String>(caption.value);
+    }
+    if (takenAt.present) {
+      map['taken_at'] = Variable<DateTime>(takenAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemPhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('itemId: $itemId, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('caption: $caption, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BackupSnapshotsTable extends BackupSnapshots
+    with TableInfo<$BackupSnapshotsTable, BackupSnapshot> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BackupSnapshotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordCountMeta = const VerificationMeta(
+    'recordCount',
+  );
+  @override
+  late final GeneratedColumn<int> recordCount = GeneratedColumn<int>(
+    'record_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    label,
+    schemaVersion,
+    recordCount,
+    payload,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'backup_snapshots';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BackupSnapshot> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_schemaVersionMeta);
+    }
+    if (data.containsKey('record_count')) {
+      context.handle(
+        _recordCountMeta,
+        recordCount.isAcceptableOrUnknown(
+          data['record_count']!,
+          _recordCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BackupSnapshot map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BackupSnapshot(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      recordCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}record_count'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BackupSnapshotsTable createAlias(String alias) {
+    return $BackupSnapshotsTable(attachedDatabase, alias);
+  }
+}
+
+class BackupSnapshot extends DataClass implements Insertable<BackupSnapshot> {
+  final int id;
+  final String label;
+  final int schemaVersion;
+  final int recordCount;
+  final String payload;
+  final DateTime createdAt;
+  const BackupSnapshot({
+    required this.id,
+    required this.label,
+    required this.schemaVersion,
+    required this.recordCount,
+    required this.payload,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['label'] = Variable<String>(label);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['record_count'] = Variable<int>(recordCount);
+    map['payload'] = Variable<String>(payload);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  BackupSnapshotsCompanion toCompanion(bool nullToAbsent) {
+    return BackupSnapshotsCompanion(
+      id: Value(id),
+      label: Value(label),
+      schemaVersion: Value(schemaVersion),
+      recordCount: Value(recordCount),
+      payload: Value(payload),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory BackupSnapshot.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BackupSnapshot(
+      id: serializer.fromJson<int>(json['id']),
+      label: serializer.fromJson<String>(json['label']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      recordCount: serializer.fromJson<int>(json['recordCount']),
+      payload: serializer.fromJson<String>(json['payload']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'label': serializer.toJson<String>(label),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'recordCount': serializer.toJson<int>(recordCount),
+      'payload': serializer.toJson<String>(payload),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  BackupSnapshot copyWith({
+    int? id,
+    String? label,
+    int? schemaVersion,
+    int? recordCount,
+    String? payload,
+    DateTime? createdAt,
+  }) => BackupSnapshot(
+    id: id ?? this.id,
+    label: label ?? this.label,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    recordCount: recordCount ?? this.recordCount,
+    payload: payload ?? this.payload,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  BackupSnapshot copyWithCompanion(BackupSnapshotsCompanion data) {
+    return BackupSnapshot(
+      id: data.id.present ? data.id.value : this.id,
+      label: data.label.present ? data.label.value : this.label,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      recordCount: data.recordCount.present
+          ? data.recordCount.value
+          : this.recordCount,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BackupSnapshot(')
+          ..write('id: $id, ')
+          ..write('label: $label, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('recordCount: $recordCount, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, label, schemaVersion, recordCount, payload, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BackupSnapshot &&
+          other.id == this.id &&
+          other.label == this.label &&
+          other.schemaVersion == this.schemaVersion &&
+          other.recordCount == this.recordCount &&
+          other.payload == this.payload &&
+          other.createdAt == this.createdAt);
+}
+
+class BackupSnapshotsCompanion extends UpdateCompanion<BackupSnapshot> {
+  final Value<int> id;
+  final Value<String> label;
+  final Value<int> schemaVersion;
+  final Value<int> recordCount;
+  final Value<String> payload;
+  final Value<DateTime> createdAt;
+  const BackupSnapshotsCompanion({
+    this.id = const Value.absent(),
+    this.label = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.recordCount = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  BackupSnapshotsCompanion.insert({
+    this.id = const Value.absent(),
+    required String label,
+    required int schemaVersion,
+    this.recordCount = const Value.absent(),
+    required String payload,
+    required DateTime createdAt,
+  }) : label = Value(label),
+       schemaVersion = Value(schemaVersion),
+       payload = Value(payload),
+       createdAt = Value(createdAt);
+  static Insertable<BackupSnapshot> custom({
+    Expression<int>? id,
+    Expression<String>? label,
+    Expression<int>? schemaVersion,
+    Expression<int>? recordCount,
+    Expression<String>? payload,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (label != null) 'label': label,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (recordCount != null) 'record_count': recordCount,
+      if (payload != null) 'payload': payload,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  BackupSnapshotsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? label,
+    Value<int>? schemaVersion,
+    Value<int>? recordCount,
+    Value<String>? payload,
+    Value<DateTime>? createdAt,
+  }) {
+    return BackupSnapshotsCompanion(
+      id: id ?? this.id,
+      label: label ?? this.label,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      recordCount: recordCount ?? this.recordCount,
+      payload: payload ?? this.payload,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (recordCount.present) {
+      map['record_count'] = Variable<int>(recordCount.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BackupSnapshotsCompanion(')
+          ..write('id: $id, ')
+          ..write('label: $label, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('recordCount: $recordCount, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$HomeKeepDatabase extends GeneratedDatabase {
   _$HomeKeepDatabase(QueryExecutor e) : super(e);
   $HomeKeepDatabaseManager get managers => $HomeKeepDatabaseManager(this);
@@ -10807,6 +12433,11 @@ abstract class _$HomeKeepDatabase extends GeneratedDatabase {
   late final $ProjectTasksTable projectTasks = $ProjectTasksTable(this);
   late final $InspectionsTable inspections = $InspectionsTable(this);
   late final $SeasonalPlansTable seasonalPlans = $SeasonalPlansTable(this);
+  late final $SavedFiltersTable savedFilters = $SavedFiltersTable(this);
+  late final $ItemPhotosTable itemPhotos = $ItemPhotosTable(this);
+  late final $BackupSnapshotsTable backupSnapshots = $BackupSnapshotsTable(
+    this,
+  );
   late final Index idxRoomsName = Index(
     'idx_rooms_name',
     'CREATE INDEX idx_rooms_name ON rooms (name)',
@@ -10955,6 +12586,14 @@ abstract class _$HomeKeepDatabase extends GeneratedDatabase {
     'idx_inspections_at',
     'CREATE INDEX idx_inspections_at ON inspections (inspected_at)',
   );
+  late final Index idxItemPhotosItem = Index(
+    'idx_item_photos_item',
+    'CREATE INDEX idx_item_photos_item ON item_photos (item_id)',
+  );
+  late final Index idxItemPhotosTakenAt = Index(
+    'idx_item_photos_taken_at',
+    'CREATE INDEX idx_item_photos_taken_at ON item_photos (taken_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10978,6 +12617,9 @@ abstract class _$HomeKeepDatabase extends GeneratedDatabase {
     projectTasks,
     inspections,
     seasonalPlans,
+    savedFilters,
+    itemPhotos,
+    backupSnapshots,
     idxRoomsName,
     idxItemsRoomId,
     idxItemsCategory,
@@ -11015,6 +12657,8 @@ abstract class _$HomeKeepDatabase extends GeneratedDatabase {
     idxProjectTasksProject,
     idxInspectionsRoom,
     idxInspectionsAt,
+    idxItemPhotosItem,
+    idxItemPhotosTakenAt,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -11150,6 +12794,20 @@ abstract class _$HomeKeepDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('inspections', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'rooms',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('saved_filters', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'home_items',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('item_photos', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -11341,6 +12999,25 @@ final class $$RoomsTableReferences
     ).filter((f) => f.roomId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_inspectionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SavedFiltersTable, List<SavedFilter>>
+  _savedFiltersRefsTable(_$HomeKeepDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.savedFilters,
+        aliasName: 'rooms__id__saved_filters__room_id',
+      );
+
+  $$SavedFiltersTableProcessedTableManager get savedFiltersRefs {
+    final manager = $$SavedFiltersTableTableManager(
+      $_db,
+      $_db.savedFilters,
+    ).filter((f) => f.roomId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_savedFiltersRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -11602,6 +13279,31 @@ class $$RoomsTableFilterComposer
           }) => $$InspectionsTableFilterComposer(
             $db: $db,
             $table: $db.inspections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> savedFiltersRefs(
+    Expression<bool> Function($$SavedFiltersTableFilterComposer f) f,
+  ) {
+    final $$SavedFiltersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.savedFilters,
+      getReferencedColumn: (t) => t.roomId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedFiltersTableFilterComposer(
+            $db: $db,
+            $table: $db.savedFilters,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -11903,6 +13605,31 @@ class $$RoomsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> savedFiltersRefs<T extends Object>(
+    Expression<T> Function($$SavedFiltersTableAnnotationComposer a) f,
+  ) {
+    final $$SavedFiltersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.savedFilters,
+      getReferencedColumn: (t) => t.roomId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedFiltersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.savedFilters,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RoomsTableTableManager
@@ -11928,6 +13655,7 @@ class $$RoomsTableTableManager
             bool safetyChecksRefs,
             bool projectsRefs,
             bool inspectionsRefs,
+            bool savedFiltersRefs,
           })
         > {
   $$RoomsTableTableManager(_$HomeKeepDatabase db, $RoomsTable table)
@@ -11992,6 +13720,7 @@ class $$RoomsTableTableManager
                 safetyChecksRefs = false,
                 projectsRefs = false,
                 inspectionsRefs = false,
+                savedFiltersRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -12005,6 +13734,7 @@ class $$RoomsTableTableManager
                     if (safetyChecksRefs) db.safetyChecks,
                     if (projectsRefs) db.projects,
                     if (inspectionsRefs) db.inspections,
+                    if (savedFiltersRefs) db.savedFilters,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -12185,6 +13915,26 @@ class $$RoomsTableTableManager
                           referencedColumn: 'room_id',
                           typedResults: items,
                         ),
+                      if (savedFiltersRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Room,
+                          $RoomsTable,
+                          SavedFilter,
+                          $SavedFiltersTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RoomsTableReferences
+                              ._savedFiltersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RoomsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).savedFiltersRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'room_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -12215,6 +13965,7 @@ typedef $$RoomsTableProcessedTableManager =
         bool safetyChecksRefs,
         bool projectsRefs,
         bool inspectionsRefs,
+        bool savedFiltersRefs,
       })
     >;
 typedef $$HomeItemsTableCreateCompanionBuilder = HomeItemsCompanion Function({
@@ -12406,6 +14157,24 @@ final class $$HomeItemsTableReferences
     final cache = $_typedResult.readTableOrNull(
       _expiringDocumentsRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ItemPhotosTable, List<ItemPhoto>>
+  _itemPhotosRefsTable(_$HomeKeepDatabase db) => MultiTypedResultKey.fromTable(
+    db.itemPhotos,
+    aliasName: 'home_items__id__item_photos__item_id',
+  );
+
+  $$ItemPhotosTableProcessedTableManager get itemPhotosRefs {
+    final manager = $$ItemPhotosTableTableManager(
+      $_db,
+      $_db.itemPhotos,
+    ).filter((f) => f.itemId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_itemPhotosRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -12680,6 +14449,31 @@ class $$HomeItemsTableFilterComposer
           }) => $$ExpiringDocumentsTableFilterComposer(
             $db: $db,
             $table: $db.expiringDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> itemPhotosRefs(
+    Expression<bool> Function($$ItemPhotosTableFilterComposer f) f,
+  ) {
+    final $$ItemPhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.itemPhotos,
+      getReferencedColumn: (t) => t.itemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ItemPhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.itemPhotos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -13052,6 +14846,31 @@ class $$HomeItemsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> itemPhotosRefs<T extends Object>(
+    Expression<T> Function($$ItemPhotosTableAnnotationComposer a) f,
+  ) {
+    final $$ItemPhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.itemPhotos,
+      getReferencedColumn: (t) => t.itemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ItemPhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.itemPhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$HomeItemsTableTableManager
@@ -13076,6 +14895,7 @@ class $$HomeItemsTableTableManager
             bool warrantyClaimsRefs,
             bool safetyChecksRefs,
             bool expiringDocumentsRefs,
+            bool itemPhotosRefs,
           })
         > {
   $$HomeItemsTableTableManager(_$HomeKeepDatabase db, $HomeItemsTable table)
@@ -13175,6 +14995,7 @@ class $$HomeItemsTableTableManager
                 warrantyClaimsRefs = false,
                 safetyChecksRefs = false,
                 expiringDocumentsRefs = false,
+                itemPhotosRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -13186,6 +15007,7 @@ class $$HomeItemsTableTableManager
                     if (warrantyClaimsRefs) db.warrantyClaims,
                     if (safetyChecksRefs) db.safetyChecks,
                     if (expiringDocumentsRefs) db.expiringDocuments,
+                    if (itemPhotosRefs) db.itemPhotos,
                   ],
                   addJoins:
                       <
@@ -13359,6 +15181,26 @@ class $$HomeItemsTableTableManager
                           referencedColumn: 'item_id',
                           typedResults: items,
                         ),
+                      if (itemPhotosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          HomeItem,
+                          $HomeItemsTable,
+                          ItemPhoto,
+                          $ItemPhotosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$HomeItemsTableReferences
+                              ._itemPhotosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$HomeItemsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).itemPhotosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'item_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -13388,6 +15230,7 @@ typedef $$HomeItemsTableProcessedTableManager =
         bool warrantyClaimsRefs,
         bool safetyChecksRefs,
         bool expiringDocumentsRefs,
+        bool itemPhotosRefs,
       })
     >;
 typedef $$MaintenanceTasksTableCreateCompanionBuilder =
@@ -15052,6 +16895,12 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<String> currency,
       Value<bool> notificationsEnabled,
       Value<bool> onboardingCompleted,
+      Value<bool> digestEnabled,
+      Value<int> digestHour,
+      Value<int> quietStartHour,
+      Value<int> quietEndHour,
+      Value<bool> reduceMotion,
+      Value<bool> largeText,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -15060,6 +16909,12 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<String> currency,
       Value<bool> notificationsEnabled,
       Value<bool> onboardingCompleted,
+      Value<bool> digestEnabled,
+      Value<int> digestHour,
+      Value<int> quietStartHour,
+      Value<int> quietEndHour,
+      Value<bool> reduceMotion,
+      Value<bool> largeText,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -15093,6 +16948,36 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get onboardingCompleted => $composableBuilder(
     column: $table.onboardingCompleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get digestEnabled => $composableBuilder(
+    column: $table.digestEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get digestHour => $composableBuilder(
+    column: $table.digestHour,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quietStartHour => $composableBuilder(
+    column: $table.quietStartHour,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quietEndHour => $composableBuilder(
+    column: $table.quietEndHour,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get largeText => $composableBuilder(
+    column: $table.largeText,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -15130,6 +17015,36 @@ class $$AppSettingsTableOrderingComposer
     column: $table.onboardingCompleted,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get digestEnabled => $composableBuilder(
+    column: $table.digestEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get digestHour => $composableBuilder(
+    column: $table.digestHour,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quietStartHour => $composableBuilder(
+    column: $table.quietStartHour,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quietEndHour => $composableBuilder(
+    column: $table.quietEndHour,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get largeText => $composableBuilder(
+    column: $table.largeText,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -15159,6 +17074,34 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.onboardingCompleted,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get digestEnabled => $composableBuilder(
+    column: $table.digestEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get digestHour => $composableBuilder(
+    column: $table.digestHour,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get quietStartHour => $composableBuilder(
+    column: $table.quietStartHour,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get quietEndHour => $composableBuilder(
+    column: $table.quietEndHour,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get largeText =>
+      $composableBuilder(column: $table.largeText, builder: (column) => column);
 }
 
 class $$AppSettingsTableTableManager
@@ -15197,12 +17140,24 @@ class $$AppSettingsTableTableManager
                 Value<String> currency = const Value.absent(),
                 Value<bool> notificationsEnabled = const Value.absent(),
                 Value<bool> onboardingCompleted = const Value.absent(),
+                Value<bool> digestEnabled = const Value.absent(),
+                Value<int> digestHour = const Value.absent(),
+                Value<int> quietStartHour = const Value.absent(),
+                Value<int> quietEndHour = const Value.absent(),
+                Value<bool> reduceMotion = const Value.absent(),
+                Value<bool> largeText = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 themeMode: themeMode,
                 currency: currency,
                 notificationsEnabled: notificationsEnabled,
                 onboardingCompleted: onboardingCompleted,
+                digestEnabled: digestEnabled,
+                digestHour: digestHour,
+                quietStartHour: quietStartHour,
+                quietEndHour: quietEndHour,
+                reduceMotion: reduceMotion,
+                largeText: largeText,
               ),
           createCompanionCallback:
               ({
@@ -15211,12 +17166,24 @@ class $$AppSettingsTableTableManager
                 Value<String> currency = const Value.absent(),
                 Value<bool> notificationsEnabled = const Value.absent(),
                 Value<bool> onboardingCompleted = const Value.absent(),
+                Value<bool> digestEnabled = const Value.absent(),
+                Value<int> digestHour = const Value.absent(),
+                Value<int> quietStartHour = const Value.absent(),
+                Value<int> quietEndHour = const Value.absent(),
+                Value<bool> reduceMotion = const Value.absent(),
+                Value<bool> largeText = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
                 currency: currency,
                 notificationsEnabled: notificationsEnabled,
                 onboardingCompleted: onboardingCompleted,
+                digestEnabled: digestEnabled,
+                digestHour: digestHour,
+                quietStartHour: quietStartHour,
+                quietEndHour: quietEndHour,
+                reduceMotion: reduceMotion,
+                largeText: largeText,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -20264,6 +22231,939 @@ typedef $$SeasonalPlansTableProcessedTableManager =
       SeasonalPlan,
       PrefetchHooks Function()
     >;
+typedef $$SavedFiltersTableCreateCompanionBuilder =
+    SavedFiltersCompanion Function({
+      Value<int> id,
+      required String name,
+      Value<String> query,
+      Value<int?> roomId,
+      Value<String?> category,
+      Value<String> sortKey,
+      Value<bool> includeArchived,
+      required DateTime createdAt,
+    });
+typedef $$SavedFiltersTableUpdateCompanionBuilder =
+    SavedFiltersCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> query,
+      Value<int?> roomId,
+      Value<String?> category,
+      Value<String> sortKey,
+      Value<bool> includeArchived,
+      Value<DateTime> createdAt,
+    });
+
+final class $$SavedFiltersTableReferences
+    extends
+        BaseReferences<_$HomeKeepDatabase, $SavedFiltersTable, SavedFilter> {
+  $$SavedFiltersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $RoomsTable _roomIdTable(_$HomeKeepDatabase db) =>
+      db.rooms.createAlias('saved_filters__room_id__rooms__id');
+
+  $$RoomsTableProcessedTableManager? get roomId {
+    final $_column = $_itemColumn<int>('room_id');
+    if ($_column == null) return null;
+    final manager = $$RoomsTableTableManager(
+      $_db,
+      $_db.rooms,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_roomIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SavedFiltersTableFilterComposer
+    extends Composer<_$HomeKeepDatabase, $SavedFiltersTable> {
+  $$SavedFiltersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get query => $composableBuilder(
+    column: $table.query,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sortKey => $composableBuilder(
+    column: $table.sortKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get includeArchived => $composableBuilder(
+    column: $table.includeArchived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RoomsTableFilterComposer get roomId {
+    final $$RoomsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roomId,
+      referencedTable: $db.rooms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RoomsTableFilterComposer(
+            $db: $db,
+            $table: $db.rooms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedFiltersTableOrderingComposer
+    extends Composer<_$HomeKeepDatabase, $SavedFiltersTable> {
+  $$SavedFiltersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get query => $composableBuilder(
+    column: $table.query,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sortKey => $composableBuilder(
+    column: $table.sortKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get includeArchived => $composableBuilder(
+    column: $table.includeArchived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RoomsTableOrderingComposer get roomId {
+    final $$RoomsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roomId,
+      referencedTable: $db.rooms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RoomsTableOrderingComposer(
+            $db: $db,
+            $table: $db.rooms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedFiltersTableAnnotationComposer
+    extends Composer<_$HomeKeepDatabase, $SavedFiltersTable> {
+  $$SavedFiltersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get query =>
+      $composableBuilder(column: $table.query, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get sortKey =>
+      $composableBuilder(column: $table.sortKey, builder: (column) => column);
+
+  GeneratedColumn<bool> get includeArchived => $composableBuilder(
+    column: $table.includeArchived,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$RoomsTableAnnotationComposer get roomId {
+    final $$RoomsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roomId,
+      referencedTable: $db.rooms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RoomsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rooms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedFiltersTableTableManager
+    extends
+        RootTableManager<
+          _$HomeKeepDatabase,
+          $SavedFiltersTable,
+          SavedFilter,
+          $$SavedFiltersTableFilterComposer,
+          $$SavedFiltersTableOrderingComposer,
+          $$SavedFiltersTableAnnotationComposer,
+          $$SavedFiltersTableCreateCompanionBuilder,
+          $$SavedFiltersTableUpdateCompanionBuilder,
+          (SavedFilter, $$SavedFiltersTableReferences),
+          SavedFilter,
+          PrefetchHooks Function({bool roomId})
+        > {
+  $$SavedFiltersTableTableManager(
+    _$HomeKeepDatabase db,
+    $SavedFiltersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedFiltersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedFiltersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedFiltersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> query = const Value.absent(),
+                Value<int?> roomId = const Value.absent(),
+                Value<String?> category = const Value.absent(),
+                Value<String> sortKey = const Value.absent(),
+                Value<bool> includeArchived = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SavedFiltersCompanion(
+                id: id,
+                name: name,
+                query: query,
+                roomId: roomId,
+                category: category,
+                sortKey: sortKey,
+                includeArchived: includeArchived,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<String> query = const Value.absent(),
+                Value<int?> roomId = const Value.absent(),
+                Value<String?> category = const Value.absent(),
+                Value<String> sortKey = const Value.absent(),
+                Value<bool> includeArchived = const Value.absent(),
+                required DateTime createdAt,
+              }) => SavedFiltersCompanion.insert(
+                id: id,
+                name: name,
+                query: query,
+                roomId: roomId,
+                category: category,
+                sortKey: sortKey,
+                includeArchived: includeArchived,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavedFiltersTable, SavedFilter>(table),
+                  $$SavedFiltersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({roomId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (roomId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.roomId,
+                        referencedTable: $$SavedFiltersTableReferences
+                            ._roomIdTable(db),
+                        referencedColumn: $$SavedFiltersTableReferences
+                            ._roomIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SavedFiltersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HomeKeepDatabase,
+      $SavedFiltersTable,
+      SavedFilter,
+      $$SavedFiltersTableFilterComposer,
+      $$SavedFiltersTableOrderingComposer,
+      $$SavedFiltersTableAnnotationComposer,
+      $$SavedFiltersTableCreateCompanionBuilder,
+      $$SavedFiltersTableUpdateCompanionBuilder,
+      (SavedFilter, $$SavedFiltersTableReferences),
+      SavedFilter,
+      PrefetchHooks Function({bool roomId})
+    >;
+typedef $$ItemPhotosTableCreateCompanionBuilder = ItemPhotosCompanion Function({
+  Value<int> id,
+  required int itemId,
+  required String photoPath,
+  Value<String?> caption,
+  required DateTime takenAt,
+  required DateTime createdAt,
+});
+typedef $$ItemPhotosTableUpdateCompanionBuilder = ItemPhotosCompanion Function({
+  Value<int> id,
+  Value<int> itemId,
+  Value<String> photoPath,
+  Value<String?> caption,
+  Value<DateTime> takenAt,
+  Value<DateTime> createdAt,
+});
+
+final class $$ItemPhotosTableReferences
+    extends BaseReferences<_$HomeKeepDatabase, $ItemPhotosTable, ItemPhoto> {
+  $$ItemPhotosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $HomeItemsTable _itemIdTable(_$HomeKeepDatabase db) =>
+      db.homeItems.createAlias('item_photos__item_id__home_items__id');
+
+  $$HomeItemsTableProcessedTableManager get itemId {
+    final $_column = $_itemColumn<int>('item_id')!;
+
+    final manager = $$HomeItemsTableTableManager(
+      $_db,
+      $_db.homeItems,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_itemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ItemPhotosTableFilterComposer
+    extends Composer<_$HomeKeepDatabase, $ItemPhotosTable> {
+  $$ItemPhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get caption => $composableBuilder(
+    column: $table.caption,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$HomeItemsTableFilterComposer get itemId {
+    final $$HomeItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.itemId,
+      referencedTable: $db.homeItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HomeItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.homeItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemPhotosTableOrderingComposer
+    extends Composer<_$HomeKeepDatabase, $ItemPhotosTable> {
+  $$ItemPhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get caption => $composableBuilder(
+    column: $table.caption,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$HomeItemsTableOrderingComposer get itemId {
+    final $$HomeItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.itemId,
+      referencedTable: $db.homeItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HomeItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.homeItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemPhotosTableAnnotationComposer
+    extends Composer<_$HomeKeepDatabase, $ItemPhotosTable> {
+  $$ItemPhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get photoPath =>
+      $composableBuilder(column: $table.photoPath, builder: (column) => column);
+
+  GeneratedColumn<String> get caption =>
+      $composableBuilder(column: $table.caption, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get takenAt =>
+      $composableBuilder(column: $table.takenAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$HomeItemsTableAnnotationComposer get itemId {
+    final $$HomeItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.itemId,
+      referencedTable: $db.homeItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HomeItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.homeItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemPhotosTableTableManager
+    extends
+        RootTableManager<
+          _$HomeKeepDatabase,
+          $ItemPhotosTable,
+          ItemPhoto,
+          $$ItemPhotosTableFilterComposer,
+          $$ItemPhotosTableOrderingComposer,
+          $$ItemPhotosTableAnnotationComposer,
+          $$ItemPhotosTableCreateCompanionBuilder,
+          $$ItemPhotosTableUpdateCompanionBuilder,
+          (ItemPhoto, $$ItemPhotosTableReferences),
+          ItemPhoto,
+          PrefetchHooks Function({bool itemId})
+        > {
+  $$ItemPhotosTableTableManager(_$HomeKeepDatabase db, $ItemPhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ItemPhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ItemPhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ItemPhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> itemId = const Value.absent(),
+                Value<String> photoPath = const Value.absent(),
+                Value<String?> caption = const Value.absent(),
+                Value<DateTime> takenAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ItemPhotosCompanion(
+                id: id,
+                itemId: itemId,
+                photoPath: photoPath,
+                caption: caption,
+                takenAt: takenAt,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int itemId,
+                required String photoPath,
+                Value<String?> caption = const Value.absent(),
+                required DateTime takenAt,
+                required DateTime createdAt,
+              }) => ItemPhotosCompanion.insert(
+                id: id,
+                itemId: itemId,
+                photoPath: photoPath,
+                caption: caption,
+                takenAt: takenAt,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ItemPhotosTable, ItemPhoto>(table),
+                  $$ItemPhotosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({itemId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (itemId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.itemId,
+                        referencedTable: $$ItemPhotosTableReferences
+                            ._itemIdTable(db),
+                        referencedColumn: $$ItemPhotosTableReferences
+                            ._itemIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ItemPhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HomeKeepDatabase,
+      $ItemPhotosTable,
+      ItemPhoto,
+      $$ItemPhotosTableFilterComposer,
+      $$ItemPhotosTableOrderingComposer,
+      $$ItemPhotosTableAnnotationComposer,
+      $$ItemPhotosTableCreateCompanionBuilder,
+      $$ItemPhotosTableUpdateCompanionBuilder,
+      (ItemPhoto, $$ItemPhotosTableReferences),
+      ItemPhoto,
+      PrefetchHooks Function({bool itemId})
+    >;
+typedef $$BackupSnapshotsTableCreateCompanionBuilder =
+    BackupSnapshotsCompanion Function({
+      Value<int> id,
+      required String label,
+      required int schemaVersion,
+      Value<int> recordCount,
+      required String payload,
+      required DateTime createdAt,
+    });
+typedef $$BackupSnapshotsTableUpdateCompanionBuilder =
+    BackupSnapshotsCompanion Function({
+      Value<int> id,
+      Value<String> label,
+      Value<int> schemaVersion,
+      Value<int> recordCount,
+      Value<String> payload,
+      Value<DateTime> createdAt,
+    });
+
+class $$BackupSnapshotsTableFilterComposer
+    extends Composer<_$HomeKeepDatabase, $BackupSnapshotsTable> {
+  $$BackupSnapshotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get recordCount => $composableBuilder(
+    column: $table.recordCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BackupSnapshotsTableOrderingComposer
+    extends Composer<_$HomeKeepDatabase, $BackupSnapshotsTable> {
+  $$BackupSnapshotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get recordCount => $composableBuilder(
+    column: $table.recordCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BackupSnapshotsTableAnnotationComposer
+    extends Composer<_$HomeKeepDatabase, $BackupSnapshotsTable> {
+  $$BackupSnapshotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get recordCount => $composableBuilder(
+    column: $table.recordCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$BackupSnapshotsTableTableManager
+    extends
+        RootTableManager<
+          _$HomeKeepDatabase,
+          $BackupSnapshotsTable,
+          BackupSnapshot,
+          $$BackupSnapshotsTableFilterComposer,
+          $$BackupSnapshotsTableOrderingComposer,
+          $$BackupSnapshotsTableAnnotationComposer,
+          $$BackupSnapshotsTableCreateCompanionBuilder,
+          $$BackupSnapshotsTableUpdateCompanionBuilder,
+          (
+            BackupSnapshot,
+            BaseReferences<
+              _$HomeKeepDatabase,
+              $BackupSnapshotsTable,
+              BackupSnapshot
+            >,
+          ),
+          BackupSnapshot,
+          PrefetchHooks Function()
+        > {
+  $$BackupSnapshotsTableTableManager(
+    _$HomeKeepDatabase db,
+    $BackupSnapshotsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BackupSnapshotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BackupSnapshotsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BackupSnapshotsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<int> recordCount = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => BackupSnapshotsCompanion(
+                id: id,
+                label: label,
+                schemaVersion: schemaVersion,
+                recordCount: recordCount,
+                payload: payload,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String label,
+                required int schemaVersion,
+                Value<int> recordCount = const Value.absent(),
+                required String payload,
+                required DateTime createdAt,
+              }) => BackupSnapshotsCompanion.insert(
+                id: id,
+                label: label,
+                schemaVersion: schemaVersion,
+                recordCount: recordCount,
+                payload: payload,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BackupSnapshotsTable, BackupSnapshot>(table),
+                  BaseReferences<
+                    _$HomeKeepDatabase,
+                    $BackupSnapshotsTable,
+                    BackupSnapshot
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BackupSnapshotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HomeKeepDatabase,
+      $BackupSnapshotsTable,
+      BackupSnapshot,
+      $$BackupSnapshotsTableFilterComposer,
+      $$BackupSnapshotsTableOrderingComposer,
+      $$BackupSnapshotsTableAnnotationComposer,
+      $$BackupSnapshotsTableCreateCompanionBuilder,
+      $$BackupSnapshotsTableUpdateCompanionBuilder,
+      (
+        BackupSnapshot,
+        BaseReferences<
+          _$HomeKeepDatabase,
+          $BackupSnapshotsTable,
+          BackupSnapshot
+        >,
+      ),
+      BackupSnapshot,
+      PrefetchHooks Function()
+    >;
 
 class $HomeKeepDatabaseManager {
   final _$HomeKeepDatabase _db;
@@ -20304,4 +23204,10 @@ class $HomeKeepDatabaseManager {
       $$InspectionsTableTableManager(_db, _db.inspections);
   $$SeasonalPlansTableTableManager get seasonalPlans =>
       $$SeasonalPlansTableTableManager(_db, _db.seasonalPlans);
+  $$SavedFiltersTableTableManager get savedFilters =>
+      $$SavedFiltersTableTableManager(_db, _db.savedFilters);
+  $$ItemPhotosTableTableManager get itemPhotos =>
+      $$ItemPhotosTableTableManager(_db, _db.itemPhotos);
+  $$BackupSnapshotsTableTableManager get backupSnapshots =>
+      $$BackupSnapshotsTableTableManager(_db, _db.backupSnapshots);
 }
