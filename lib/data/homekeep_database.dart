@@ -109,6 +109,56 @@ class ItemDocuments extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+
+/// Monthly maintenance budgets scoped to the whole home, a room, or a category.
+@TableIndex(name: 'idx_budgets_room_id', columns: {#roomId})
+@TableIndex(name: 'idx_budgets_scope', columns: {#scope})
+class Budgets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 80)();
+  TextColumn get scope => text().withDefault(const Constant('home'))();
+  IntColumn get roomId =>
+      integer().nullable().references(Rooms, #id, onDelete: KeyAction.setNull)();
+  TextColumn get category => text().nullable()();
+  RealColumn get monthlyLimit => real()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Utility meter readings (energy, water, gas) entered by the user.
+@TableIndex(name: 'idx_meter_readings_type', columns: {#meterType})
+@TableIndex(name: 'idx_meter_readings_read_at', columns: {#readAt})
+class MeterReadings extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get meterType => text()();
+  RealColumn get reading => real()();
+  TextColumn get unit => text().withDefault(const Constant('kWh'))();
+  DateTimeColumn get readAt => dateTime()();
+  RealColumn get costPerUnit => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Consumables and spares inventory with reorder thresholds.
+@TableIndex(name: 'idx_consumables_room_id', columns: {#roomId})
+@TableIndex(name: 'idx_consumables_name', columns: {#name})
+class Consumables extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 80)();
+  TextColumn get category => text().withDefault(const Constant('general'))();
+  IntColumn get roomId =>
+      integer().nullable().references(Rooms, #id, onDelete: KeyAction.setNull)();
+  RealColumn get quantity => real().withDefault(const Constant(0))();
+  TextColumn get unit => text().withDefault(const Constant('pcs'))();
+  RealColumn get reorderThreshold => real().withDefault(const Constant(1))();
+  RealColumn get unitCost => real().nullable()();
+  DateTimeColumn get expiryDate => dateTime().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
 /// Singleton user preferences row (id = 1).
 class AppSettings extends Table {
   IntColumn get id => integer()();
@@ -132,6 +182,9 @@ class AppSettings extends Table {
     ServiceLogs,
     ItemDocuments,
     AppSettings,
+    Budgets,
+    MeterReadings,
+    Consumables,
   ],
 )
 class HomeKeepDatabase extends _$HomeKeepDatabase {
@@ -145,7 +198,7 @@ class HomeKeepDatabase extends _$HomeKeepDatabase {
   factory HomeKeepDatabase.persistent() => HomeKeepDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -157,7 +210,11 @@ class HomeKeepDatabase extends _$HomeKeepDatabase {
           );
         },
         onUpgrade: (m, from, to) async {
-          // Sequential schema migrations go here.
+          if (from < 2) {
+            await m.createTable(budgets);
+            await m.createTable(meterReadings);
+            await m.createTable(consumables);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON;');
