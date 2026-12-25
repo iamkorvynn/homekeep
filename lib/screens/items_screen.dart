@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/saved_filter_repository.dart';
 import '../domain/logic/item_query.dart';
 import '../domain/models/item_category.dart';
 import '../state/homekeep_controller.dart';
@@ -8,6 +9,7 @@ import '../widgets/animated_primitives.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/home_illustrations.dart';
 import '../widgets/item_card.dart';
+import '../widgets/module_widgets.dart';
 import '../widgets/phosphor_shim.dart';
 import 'add_edit_item_screen.dart';
 import 'form_sheets.dart';
@@ -45,6 +47,38 @@ class _ItemsScreenState extends State<ItemsScreen> {
     if (selected != null && mounted) {
       setState(() => _filter = _filter.copyWith(sort: selected));
     }
+  }
+
+  Future<void> _saveCurrentFilter() async {
+    final controller = HomeKeepScope.of(context);
+    final nameCtrl = TextEditingController();
+    await showModuleFormSheet(
+      context,
+      title: 'Save filter',
+      builder: (context, setSheetState) => ModuleTextField(
+        controller: nameCtrl,
+        label: 'Filter name',
+        hint: 'e.g. Kitchen appliances',
+      ),
+      onSave: () async {
+        if (nameCtrl.text.trim().isEmpty) return false;
+        await controller.createSavedFilter(
+          SavedFilterDraft.fromFilter(nameCtrl.text, _filter),
+        );
+        return true;
+      },
+    );
+  }
+
+  void _applySavedFilter(int savedFilterId) {
+    final controller = HomeKeepScope.of(context);
+    final matches = controller.savedFilters
+        .where((f) => f.id == savedFilterId)
+        .toList();
+    if (matches.isEmpty) return;
+    final saved = matches.first;
+    _searchController.text = saved.query;
+    setState(() => _filter = saved.toItemFilter());
   }
 
   void _clearFilters() {
@@ -101,8 +135,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
           ? EmptyState(
               kind: HomeIllustrationKind.emptyItems,
               title: 'No items yet',
-              message:
-                  'Track appliances, HVAC units, plumbing, electrical panels, and warranty details in one place.',
+              message: 'Track appliances, HVAC units, plumbing, electrical panels, and warranty details in one place.',
               ctaLabel: 'Add your first item',
               onCta: () => Navigator.of(context).push(
                 HomePageRoute(
@@ -161,7 +194,8 @@ class _ItemsScreenState extends State<ItemsScreen> {
                     children: [
                       FilterChip(
                         label: const Text('All'),
-                        selected: _filter.roomId == null &&
+                        selected:
+                            _filter.roomId == null &&
                             !_filter.unassignedOnly &&
                             _filter.category == null,
                         onSelected: (_) => setState(
@@ -191,8 +225,9 @@ class _ItemsScreenState extends State<ItemsScreen> {
                         label: const Text('Archived'),
                         selected: _filter.includeArchived,
                         onSelected: (selected) => setState(
-                          () => _filter =
-                              _filter.copyWith(includeArchived: selected),
+                          () => _filter = _filter.copyWith(
+                            includeArchived: selected,
+                          ),
                         ),
                       ),
                     ],
@@ -235,9 +270,8 @@ class _ItemsScreenState extends State<ItemsScreen> {
                     children: [
                       Text(
                         '${results.length} ${results.length == 1 ? "item" : "items"} · ${_filter.sort.label}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: scheme.onSurfaceVariant),
                       ),
                       const Spacer(),
                       if (_filter.hasActiveFilters)
@@ -253,8 +287,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
                       ? EmptyState(
                           kind: HomeIllustrationKind.emptyItems,
                           title: 'No matching items',
-                          message:
-                              'Try adjusting your search or clearing the active filters.',
+                          message: 'Try adjusting your search or clearing the active filters.',
                           ctaLabel: 'Clear filters',
                           onCta: _clearFilters,
                         )
