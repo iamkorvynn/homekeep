@@ -248,7 +248,6 @@ abstract final class PhosphorIconsRegular {
   static const squaresFour = PhosphorIconData(
     IconData(0xe464, fontFamily: _family),
   );
-  static const star = PhosphorIconData(IconData(0xe46a, fontFamily: _family));
   static const stairs = PhosphorIconData(IconData(0xe8ec, fontFamily: _family));
   static const star = PhosphorIconData(IconData(0xe46a, fontFamily: _family));
   static const sun = PhosphorIconData(IconData(0xe472, fontFamily: _family));
@@ -297,6 +296,7 @@ abstract final class PhosphorIconsRegular {
 /// Fill-weight Phosphor icons (MIT License).
 abstract final class PhosphorIconsFill {
   static const _family = 'PhosphorFill';
+  static const star = PhosphorIconData(IconData(0xe46a, fontFamily: _family));
 
   static const calendarCheck = PhosphorIconData(
     IconData(0xe712, fontFamily: _family),
