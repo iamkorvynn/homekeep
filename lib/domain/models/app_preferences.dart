@@ -61,6 +61,12 @@ class UserPreferences {
     this.currency = CurrencyChoice.usd,
     this.notificationsEnabled = false,
     this.onboardingCompleted = false,
+    this.digestEnabled = false,
+    this.digestHour = 8,
+    this.quietStartHour = 22,
+    this.quietEndHour = 7,
+    this.reduceMotion = false,
+    this.largeText = false,
   });
 
   final AppThemeChoice themeMode;
@@ -68,17 +74,41 @@ class UserPreferences {
   final bool notificationsEnabled;
   final bool onboardingCompleted;
 
+  /// Daily reminder digest preference and delivery hour (0-23).
+  final bool digestEnabled;
+  final int digestHour;
+
+  /// Quiet-hours window during which reminders are suppressed (0-23).
+  final int quietStartHour;
+  final int quietEndHour;
+
+  /// Accessibility preferences honoured across the app.
+  final bool reduceMotion;
+  final bool largeText;
+
   UserPreferences copyWith({
     AppThemeChoice? themeMode,
     CurrencyChoice? currency,
     bool? notificationsEnabled,
     bool? onboardingCompleted,
+    bool? digestEnabled,
+    int? digestHour,
+    int? quietStartHour,
+    int? quietEndHour,
+    bool? reduceMotion,
+    bool? largeText,
   }) {
     return UserPreferences(
       themeMode: themeMode ?? this.themeMode,
       currency: currency ?? this.currency,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      digestEnabled: digestEnabled ?? this.digestEnabled,
+      digestHour: digestHour ?? this.digestHour,
+      quietStartHour: quietStartHour ?? this.quietStartHour,
+      quietEndHour: quietEndHour ?? this.quietEndHour,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
+      largeText: largeText ?? this.largeText,
     );
   }
 
@@ -89,14 +119,26 @@ class UserPreferences {
             other.themeMode == themeMode &&
             other.currency == currency &&
             other.notificationsEnabled == notificationsEnabled &&
-            other.onboardingCompleted == onboardingCompleted;
+            other.onboardingCompleted == onboardingCompleted &&
+            other.digestEnabled == digestEnabled &&
+            other.digestHour == digestHour &&
+            other.quietStartHour == quietStartHour &&
+            other.quietEndHour == quietEndHour &&
+            other.reduceMotion == reduceMotion &&
+            other.largeText == largeText;
   }
 
   @override
   int get hashCode => Object.hash(
-        themeMode,
-        currency,
-        notificationsEnabled,
-        onboardingCompleted,
-      );
+    themeMode,
+    currency,
+    notificationsEnabled,
+    onboardingCompleted,
+    digestEnabled,
+    digestHour,
+    quietStartHour,
+    quietEndHour,
+    reduceMotion,
+    largeText,
+  );
 }
