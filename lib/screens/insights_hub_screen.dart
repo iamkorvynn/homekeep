@@ -9,6 +9,7 @@ import 'budgets_screen.dart';
 import 'claims_screen.dart';
 import 'contractors_screen.dart';
 import 'lifespan_screen.dart';
+import 'seasonal_screen.dart';
 
 /// Hub for the expansion modules: money, people, home systems, planning,
 /// and personalisation. Each entry shows a live count from real data.
@@ -66,6 +67,15 @@ class InsightsHubScreen extends StatelessWidget {
                 '${controller.lifespanEstimates.length} items · value ${controller.formatMoney(controller.lifespanEstimates.fold(0.0, (s, e) => s + (e.currentValue ?? 0)))}',
             onTap: () => Navigator.of(context)
                 .push(HomePageRoute(builder: (_) => const LifespanScreen())),
+          ),
+          const ModuleSectionHeader(title: 'Home systems'),
+          HubEntry(
+            icon: PhosphorIconsRegular.tree,
+            title: 'Seasonal checklist',
+            subtitle:
+                '${controller.seasonalPlans.length} checklists confirmed · suggestions need your approval',
+            onTap: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const SeasonalScreen())),
           ),
           // __HUB_ENTRIES__
         ],
