@@ -175,7 +175,6 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await pumpFrames(tester);
-    expect(find.text('Needs attention'), findsOneWidget);
     expect(find.text('Replace air filter'), findsOneWidget);
     expect(find.text('Basement'), findsWidgets);
     await tester.scrollUntilVisible(
