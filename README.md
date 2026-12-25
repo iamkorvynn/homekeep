@@ -45,6 +45,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Accessibility** — Reduce-motion and large-text (125%) preferences applied app-wide on top of system settings, live preview, status-pill semantics, text-labelled statuses (never colour-only), and WCAG-checked contrast.
 
+- **Saved filters** — Save any Items search/room/category/archived/sort combination under a name and re-apply it in one tap from filter chips; manage them in the Insights hub.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
