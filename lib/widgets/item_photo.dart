@@ -36,7 +36,7 @@ class ItemPhoto extends StatelessWidget {
           width: size,
           height: size,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _FallbackGlyph(
+          errorBuilder: (_, _, _) => _FallbackGlyph(
             category: category,
             size: size,
             borderRadius: borderRadius,
