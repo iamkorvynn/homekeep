@@ -39,6 +39,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Reminder digest & quiet hours** — Cross-module daily digest (safety, overdue/due tasks, documents, warranties, stale claims, over-budget, low stock) sorted by urgency, with digest time, wrapping quiet-hours window, next-delivery computation, and copyable plain text.
 
+- **CSV export & backup versioning** — RFC 4180 CSV for items, tasks, history, budgets, contractors, consumables, meters, projects, and safety checks; JSON backup format v2 with record-count manifest and full preferences (v1 still imports); labelled on-device snapshots with validated restore.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
