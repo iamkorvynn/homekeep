@@ -14,6 +14,9 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/inspection.dart';
+import '../domain/logic/inspection_calculator.dart';
+import '../data/inspection_repository.dart';
 import '../domain/models/consumable.dart';
 import '../domain/logic/consumable_calculator.dart';
 import '../data/consumable_repository.dart';
@@ -51,6 +54,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<InspectionRecord> _inspections = const [];
   List<ConsumableRecord> _consumables = const [];
   List<MeterReadingRecord> _meterReadings = const [];
   List<SeasonalPlanRecord> _seasonalPlans = const [];
@@ -142,6 +146,12 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchInspections().listen((data) {
+        _inspections = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -173,6 +183,11 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<InspectionRecord> get inspections => _inspections;
+
+  double? get homeConditionIndex =>
+      InspectionCalculator.homeConditionIndex(_inspections);
+
   List<ConsumableRecord> get consumables => _consumables;
 
   int get lowStockCount => ConsumableCalculator.lowStockCount(_consumables);
@@ -499,6 +514,11 @@ class HomeKeepController extends ChangeNotifier {
       repository.adjustConsumableQuantity(id, delta);
 
   Future<void> deleteConsumable(int id) => repository.deleteConsumable(id);
+
+  Future<int> createInspection(InspectionDraft draft) =>
+      repository.createInspection(draft);
+
+  Future<void> deleteInspection(int id) => repository.deleteInspection(id);
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
