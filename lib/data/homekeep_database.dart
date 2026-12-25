@@ -252,6 +252,66 @@ class ExpiringDocuments extends Table {
   DateTimeColumn get updatedAt => dateTime()();
 }
 
+
+/// Renovation / improvement projects.
+@TableIndex(name: 'idx_projects_status', columns: {#status})
+@TableIndex(name: 'idx_projects_room', columns: {#roomId})
+class Projects extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 100)();
+  IntColumn get roomId =>
+      integer().nullable().references(Rooms, #id, onDelete: KeyAction.setNull)();
+  TextColumn get status => text().withDefault(const Constant('planned'))();
+  RealColumn get budget => real().nullable()();
+  DateTimeColumn get startDate => dateTime().nullable()();
+  DateTimeColumn get targetDate => dateTime().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Tasks inside a renovation project with estimated and actual costs.
+@TableIndex(name: 'idx_project_tasks_project', columns: {#projectId})
+class ProjectTasks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get projectId =>
+      integer().references(Projects, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text().withLength(min: 1, max: 100)();
+  BoolColumn get isDone => boolean().withDefault(const Constant(false))();
+  RealColumn get estimatedCost => real().nullable()();
+  RealColumn get actualCost => real().nullable()();
+  DateTimeColumn get dueDate => dateTime().nullable()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Room condition inspections with scored dimensions (1-5 each).
+@TableIndex(name: 'idx_inspections_room', columns: {#roomId})
+@TableIndex(name: 'idx_inspections_at', columns: {#inspectedAt})
+class Inspections extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get roomId =>
+      integer().nullable().references(Rooms, #id, onDelete: KeyAction.setNull)();
+  DateTimeColumn get inspectedAt => dateTime()();
+  IntColumn get structureScore => integer().withDefault(const Constant(3))();
+  IntColumn get cleanlinessScore => integer().withDefault(const Constant(3))();
+  IntColumn get safetyScore => integer().withDefault(const Constant(3))();
+  IntColumn get systemsScore => integer().withDefault(const Constant(3))();
+  TextColumn get inspector => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Record of a user-confirmed seasonal checklist generation.
+class SeasonalPlans extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get season => text()();
+  IntColumn get year => integer()();
+  IntColumn get confirmedCount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 /// Singleton user preferences row (id = 1).
 class AppSettings extends Table {
   IntColumn get id => integer()();
@@ -283,6 +343,10 @@ class AppSettings extends Table {
     WarrantyClaims,
     SafetyChecks,
     ExpiringDocuments,
+    Projects,
+    ProjectTasks,
+    Inspections,
+    SeasonalPlans,
   ],
 )
 class HomeKeepDatabase extends _$HomeKeepDatabase {
@@ -296,7 +360,7 @@ class HomeKeepDatabase extends _$HomeKeepDatabase {
   factory HomeKeepDatabase.persistent() => HomeKeepDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -319,6 +383,12 @@ class HomeKeepDatabase extends _$HomeKeepDatabase {
             await m.createTable(warrantyClaims);
             await m.createTable(safetyChecks);
             await m.createTable(expiringDocuments);
+          }
+          if (from < 4) {
+            await m.createTable(projects);
+            await m.createTable(projectTasks);
+            await m.createTable(inspections);
+            await m.createTable(seasonalPlans);
           }
         },
         beforeOpen: (details) async {
