@@ -395,8 +395,18 @@ void main() {
 
       expect(find.text('Washer'), findsWidgets);
       expect(find.text('S/N: SN-555'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Clean gasket'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await pumpFrames(tester);
       expect(find.text('Clean gasket'), findsOneWidget);
-      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.scrollUntilVisible(
+        find.text('Purchase Receipt'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await pumpFrames(tester);
       expect(find.text('Drain hose check'), findsOneWidget);
       expect(find.text('Purchase Receipt'), findsOneWidget);
