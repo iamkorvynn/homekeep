@@ -27,6 +27,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Meter readings** — Energy, water, and gas readings with per-period consumption chart, daily averages, cost estimates, trend direction, and 30-day projection (meter resets handled).
 
+- **Consumables & spares** — Inventory with categories, storage room, quantities, reorder thresholds, low/out-of-stock alerts, expiry watch, stock value, restock estimate, quick +/- adjustment, and copyable restock list.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
