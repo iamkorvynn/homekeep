@@ -21,6 +21,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Warranty claim tracker** — Claims per item from draft → filed → in review → approved/denied/resolved, with claim numbers, amounts claimed vs approved, approval/recovery rates, and stale-claim follow-up nudges.
 
+- **Lifespan & depreciation** — Category-based expected life, age/remaining-life bands, straight-line depreciated value with salvage floor, inflation-adjusted replacement cost, and 3-year replacement horizon, also shown on item detail.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
