@@ -8,6 +8,7 @@ import '../widgets/phosphor_shim.dart';
 import 'budgets_screen.dart';
 import 'claims_screen.dart';
 import 'contractors_screen.dart';
+import 'document_expiry_screen.dart';
 import 'lifespan_screen.dart';
 import 'consumables_screen.dart';
 import 'inspections_screen.dart';
@@ -113,6 +114,15 @@ class InsightsHubScreen extends StatelessWidget {
             onTap: () =>
                 Navigator.of(context)
                     .push(HomePageRoute(builder: (_) => const SafetyScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.fileText,
+            title: 'Document expiry',
+            subtitle:
+                '${controller.expiringDocuments.length} documents · ${controller.documentAttentionCount} need attention',
+            onTap: () => Navigator.of(
+              context,
+            ).push(HomePageRoute(builder: (_) => const DocumentExpiryScreen())),
           ),
           // __HUB_ENTRIES__
         ],
