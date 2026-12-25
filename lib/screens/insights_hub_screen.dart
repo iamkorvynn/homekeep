@@ -5,6 +5,7 @@ import '../theme/homekeep_theme.dart';
 import '../widgets/animated_primitives.dart';
 import '../widgets/module_widgets.dart';
 import '../widgets/phosphor_shim.dart';
+import 'accessibility_screen.dart';
 import 'budgets_screen.dart';
 import 'claims_screen.dart';
 import 'contractors_screen.dart';
@@ -161,6 +162,14 @@ class InsightsHubScreen extends StatelessWidget {
                 'Risk ${controller.deepStats.overdueRiskScore}/100 · spend ${controller.formatMoney(controller.deepStats.spendThisYear)} this year',
             onTap: () => Navigator.of(context)
                 .push(HomePageRoute(builder: (_) => const DeepStatsScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.sparkle,
+            title: 'Accessibility',
+            subtitle: 'Reduce motion and large text',
+            onTap: () => Navigator.of(
+              context,
+            ).push(HomePageRoute(builder: (_) => const AccessibilityScreen())),
           ),
           // __HUB_ENTRIES__
         ],
