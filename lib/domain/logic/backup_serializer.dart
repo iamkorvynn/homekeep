@@ -194,7 +194,8 @@ abstract final class BackupSerializer {
     }
 
     final schemaVersion = _requireInt(decoded, 'schemaVersion');
-    if (schemaVersion != currentSchemaVersion) {
+    if (schemaVersion < minSupportedSchemaVersion ||
+        schemaVersion > currentSchemaVersion) {
       throw BackupValidationException(
         'Unsupported backup schema version: $schemaVersion.',
       );
@@ -444,6 +445,18 @@ abstract final class BackupSerializer {
           _optionalBool(raw, 'notificationsEnabled', 'preferences') ?? false,
       onboardingCompleted:
           _optionalBool(raw, 'onboardingCompleted', 'preferences') ?? false,
+      digestEnabled:
+          _optionalBool(raw, 'digestEnabled', 'preferences') ?? false,
+      digestHour: (_optionalInt(raw, 'digestHour', 'preferences') ?? 8).clamp(
+        0,
+        23,
+      ),
+      quietStartHour: (_optionalInt(raw, 'quietStartHour', 'preferences') ?? 22)
+          .clamp(0, 23),
+      quietEndHour: (_optionalInt(raw, 'quietEndHour', 'preferences') ?? 7)
+          .clamp(0, 23),
+      reduceMotion: _optionalBool(raw, 'reduceMotion', 'preferences') ?? false,
+      largeText: _optionalBool(raw, 'largeText', 'preferences') ?? false,
     );
   }
 
