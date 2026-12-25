@@ -211,44 +211,48 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             decoration: HomeTheme.cardDecoration(context),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                  child: DropdownButtonFormField<CurrencyChoice>(
-                    initialValue: prefs.currency,
-                    decoration: const InputDecoration(labelText: 'Currency'),
-                    items: [
-                      for (final c in CurrencyChoice.values)
-                        DropdownMenuItem(
-                          value: c,
-                          child: Text('${c.code} (${c.symbol}) — ${c.label}'),
-                        ),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) controller.setCurrency(val);
-                    },
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                    child: DropdownButtonFormField<CurrencyChoice>(
+                      initialValue: prefs.currency,
+                      decoration: const InputDecoration(labelText: 'Currency'),
+                      items: [
+                        for (final c in CurrencyChoice.values)
+                          DropdownMenuItem(
+                            value: c,
+                            child: Text('${c.code} (${c.symbol}) — ${c.label}'),
+                          ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) controller.setCurrency(val);
+                      },
+                    ),
                   ),
-                ),
-                const Divider(),
-                SwitchListTile(
-                  secondary: PhosphorIcon(
-                    prefs.notificationsEnabled
-                        ? PhosphorIconsDuotone.bell
-                        : PhosphorIconsDuotone.bellSlash,
-                    size: 22,
-                    color: scheme.onSurface,
-                    duotoneSecondaryColor: HomeColors.brass,
+                  const Divider(),
+                  SwitchListTile(
+                    secondary: PhosphorIcon(
+                      prefs.notificationsEnabled
+                          ? PhosphorIconsDuotone.bell
+                          : PhosphorIconsDuotone.bellSlash,
+                      size: 22,
+                      color: scheme.onSurface,
+                      duotoneSecondaryColor: HomeColors.brass,
+                    ),
+                    title: Text('Reminder preference', style: textTheme.titleSmall),
+                    subtitle: Text(
+                      'Saved locally for future notification scheduling',
+                      style: textTheme.bodySmall,
+                    ),
+                    value: prefs.notificationsEnabled,
+                    onChanged: controller.setNotificationsEnabled,
                   ),
-                  title: Text('Reminder preference', style: textTheme.titleSmall),
-                  subtitle: Text(
-                    'Saved locally for future notification scheduling',
-                    style: textTheme.bodySmall,
-                  ),
-                  value: prefs.notificationsEnabled,
-                  onChanged: controller.setNotificationsEnabled,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 20),
@@ -256,50 +260,54 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             decoration: HomeTheme.cardDecoration(context),
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const PhosphorIcon(PhosphorIconsRegular.export, size: 20),
-                  title: Text('Export JSON backup', style: textTheme.titleSmall),
-                  subtitle: Text(
-                    'View or copy all local records as JSON',
-                    style: textTheme.bodySmall,
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const PhosphorIcon(PhosphorIconsRegular.export, size: 20),
+                    title: Text('Export JSON backup', style: textTheme.titleSmall),
+                    subtitle: Text(
+                      'View or copy all local records as JSON',
+                      style: textTheme.bodySmall,
+                    ),
+                    onTap: () => _showExportDialog(context),
                   ),
-                  onTap: () => _showExportDialog(context),
-                ),
-                const Divider(),
-                ListTile(
-                  leading: const PhosphorIcon(
-                    PhosphorIconsRegular.downloadSimple,
-                    size: 20,
+                  const Divider(),
+                  ListTile(
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.downloadSimple,
+                      size: 20,
+                    ),
+                    title: Text('Import JSON backup', style: textTheme.titleSmall),
+                    subtitle: Text(
+                      'Validate strictly and restore from backup text',
+                      style: textTheme.bodySmall,
+                    ),
+                    onTap: () => _showImportDialog(context),
                   ),
-                  title: Text('Import JSON backup', style: textTheme.titleSmall),
-                  subtitle: Text(
-                    'Validate strictly and restore from backup text',
-                    style: textTheme.bodySmall,
-                  ),
-                  onTap: () => _showImportDialog(context),
-                ),
-                const Divider(),
-                ListTile(
-                  leading: PhosphorIcon(
-                    PhosphorIconsRegular.trash,
-                    size: 20,
-                    color: HomeColors.rustText(context),
-                  ),
-                  title: Text(
-                    'Clear all data',
-                    style: textTheme.titleSmall?.copyWith(
+                  const Divider(),
+                  ListTile(
+                    leading: PhosphorIcon(
+                      PhosphorIconsRegular.trash,
+                      size: 20,
                       color: HomeColors.rustText(context),
                     ),
+                    title: Text(
+                      'Clear all data',
+                      style: textTheme.titleSmall?.copyWith(
+                        color: HomeColors.rustText(context),
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Delete every room, item, task, log, and document',
+                      style: textTheme.bodySmall,
+                    ),
+                    onTap: () => _confirmClearAll(context),
                   ),
-                  subtitle: Text(
-                    'Delete every room, item, task, log, and document',
-                    style: textTheme.bodySmall,
-                  ),
-                  onTap: () => _confirmClearAll(context),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 20),
@@ -307,33 +315,37 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             decoration: HomeTheme.cardDecoration(context),
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const PhosphorIcon(
-                    PhosphorIconsRegular.fileText,
-                    size: 20,
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.fileText,
+                      size: 20,
+                    ),
+                    title: Text('Licences & about', style: textTheme.titleSmall),
+                    subtitle: Text(
+                      'Sora, Manrope, and Phosphor Icons',
+                      style: textTheme.bodySmall,
+                    ),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 16,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      HomePageRoute(builder: (_) => const AboutLicencesScreen()),
+                    ),
                   ),
-                  title: Text('Licences & about', style: textTheme.titleSmall),
-                  subtitle: Text(
-                    'Sora, Manrope, and Phosphor Icons',
-                    style: textTheme.bodySmall,
+                  const Divider(),
+                  ListTile(
+                    leading: const PhosphorIcon(PhosphorIconsRegular.info, size: 20),
+                    title: Text('Version', style: textTheme.titleSmall),
+                    trailing: Text(appVersion, style: textTheme.bodySmall),
                   ),
-                  trailing: const PhosphorIcon(
-                    PhosphorIconsRegular.caretRight,
-                    size: 16,
-                  ),
-                  onTap: () => Navigator.of(context).push(
-                    HomePageRoute(builder: (_) => const AboutLicencesScreen()),
-                  ),
-                ),
-                const Divider(),
-                ListTile(
-                  leading: const PhosphorIcon(PhosphorIconsRegular.info, size: 20),
-                  title: Text('Version', style: textTheme.titleSmall),
-                  trailing: Text(appVersion, style: textTheme.bodySmall),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],

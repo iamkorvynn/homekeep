@@ -36,6 +36,7 @@ class HomeKeepController extends ChangeNotifier {
 
   bool _isLoaded = false;
   int _loadedMask = 0;
+  int _pendingSettingsWrites = 0;
   final Completer<void> _loadedCompleter = Completer<void>();
 
   /// Completes once all six initial Drift streams have emitted.
@@ -74,7 +75,9 @@ class HomeKeepController extends ChangeNotifier {
     );
     _subscriptions.add(
       repository.watchSettings().listen((data) {
-        _preferences = data;
+        if (_pendingSettingsWrites == 0) {
+          _preferences = data;
+        }
         _markLoaded(32);
       }),
     );
@@ -301,17 +304,28 @@ class HomeKeepController extends ChangeNotifier {
 
   Future<void> deleteDocument(int docId) => repository.deleteDocument(docId);
 
+  Future<void> _savePreferences(UserPreferences next) async {
+    _preferences = next;
+    _pendingSettingsWrites++;
+    notifyListeners();
+    try {
+      await repository.updateSettings(next);
+    } finally {
+      _pendingSettingsWrites--;
+    }
+  }
+
   Future<void> setThemeMode(AppThemeChoice mode) =>
-      repository.updateSettings(_preferences.copyWith(themeMode: mode));
+      _savePreferences(_preferences.copyWith(themeMode: mode));
 
   Future<void> setCurrency(CurrencyChoice currency) =>
-      repository.updateSettings(_preferences.copyWith(currency: currency));
+      _savePreferences(_preferences.copyWith(currency: currency));
 
-  Future<void> setNotificationsEnabled(bool enabled) => repository
-      .updateSettings(_preferences.copyWith(notificationsEnabled: enabled));
+  Future<void> setNotificationsEnabled(bool enabled) =>
+      _savePreferences(_preferences.copyWith(notificationsEnabled: enabled));
 
-  Future<void> completeOnboarding() => repository
-      .updateSettings(_preferences.copyWith(onboardingCompleted: true));
+  Future<void> completeOnboarding() =>
+      _savePreferences(_preferences.copyWith(onboardingCompleted: true));
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
