@@ -42,7 +42,10 @@ class HomeKeepBackup {
 
 /// Strict JSON encoder/decoder with schema, type, enum, and FK validation.
 abstract final class BackupSerializer {
-  static const int currentSchemaVersion = 1;
+  /// Backup format version. v2 adds digest/quiet-hours/accessibility
+  /// preferences and a record-count manifest; v1 backups still import.
+  static const int currentSchemaVersion = 2;
+  static const int minSupportedSchemaVersion = 1;
   static const String appIdentifier = 'homekeep';
 
   static String encode(HomeKeepBackup backup) {
@@ -50,11 +53,30 @@ abstract final class BackupSerializer {
       'app': appIdentifier,
       'schemaVersion': backup.schemaVersion,
       'exportedAt': backup.exportedAt.toIso8601String(),
+      'recordCounts': {
+        'rooms': backup.rooms.length,
+        'items': backup.items.length,
+        'tasks': backup.tasks.length,
+        'serviceLogs': backup.serviceLogs.length,
+        'documents': backup.documents.length,
+        'total':
+            backup.rooms.length +
+            backup.items.length +
+            backup.tasks.length +
+            backup.serviceLogs.length +
+            backup.documents.length,
+      },
       'preferences': {
         'themeMode': backup.preferences.themeMode.storageKey,
         'currency': backup.preferences.currency.storageKey,
         'notificationsEnabled': backup.preferences.notificationsEnabled,
         'onboardingCompleted': backup.preferences.onboardingCompleted,
+        'digestEnabled': backup.preferences.digestEnabled,
+        'digestHour': backup.preferences.digestHour,
+        'quietStartHour': backup.preferences.quietStartHour,
+        'quietEndHour': backup.preferences.quietEndHour,
+        'reduceMotion': backup.preferences.reduceMotion,
+        'largeText': backup.preferences.largeText,
       },
       'rooms': backup.rooms
           .map(
@@ -121,8 +143,8 @@ abstract final class BackupSerializer {
               'notes': l.notes,
               'wasSkipped': l.wasSkipped,
               'previousDueAt': l.previousDueAt?.toIso8601String(),
-              'previousLastCompletedAt':
-                  l.previousLastCompletedAt?.toIso8601String(),
+              'previousLastCompletedAt': l.previousLastCompletedAt
+                  ?.toIso8601String(),
               'previousSnoozedUntil': l.previousSnoozedUntil?.toIso8601String(),
             },
           )
@@ -159,7 +181,9 @@ abstract final class BackupSerializer {
     }
 
     if (decoded is! Map<String, dynamic>) {
-      throw const BackupValidationException('Backup root must be a JSON object.');
+      throw const BackupValidationException(
+        'Backup root must be a JSON object.',
+      );
     }
 
     final app = decoded['app'];
@@ -274,9 +298,7 @@ abstract final class BackupSerializer {
       }
       final intervalDays = _requireInt(m, 'intervalDays', 'tasks[$i]');
       if (intervalDays < 1) {
-        throw BackupValidationException(
-          'tasks[$i].intervalDays must be >= 1.',
-        );
+        throw BackupValidationException('tasks[$i].intervalDays must be >= 1.');
       }
       tasks.add(
         MaintenanceTaskRecord(
@@ -339,12 +361,19 @@ abstract final class BackupSerializer {
           cost: _optionalNonNegativeDouble(m, 'cost', 'serviceLogs[$i]'),
           provider: _optionalString(m, 'provider', 'serviceLogs[$i]'),
           notes: _optionalString(m, 'notes', 'serviceLogs[$i]'),
-          wasSkipped: _optionalBool(m, 'wasSkipped', 'serviceLogs[$i]') ?? false,
+          wasSkipped:
+              _optionalBool(m, 'wasSkipped', 'serviceLogs[$i]') ?? false,
           previousDueAt: _optionalDate(m, 'previousDueAt', 'serviceLogs[$i]'),
-          previousLastCompletedAt:
-              _optionalDate(m, 'previousLastCompletedAt', 'serviceLogs[$i]'),
-          previousSnoozedUntil:
-              _optionalDate(m, 'previousSnoozedUntil', 'serviceLogs[$i]'),
+          previousLastCompletedAt: _optionalDate(
+            m,
+            'previousLastCompletedAt',
+            'serviceLogs[$i]',
+          ),
+          previousSnoozedUntil: _optionalDate(
+            m,
+            'previousSnoozedUntil',
+            'serviceLogs[$i]',
+          ),
         ),
       );
     }
@@ -433,7 +462,11 @@ abstract final class BackupSerializer {
     return raw;
   }
 
-  static int _requirePositiveId(Map<String, dynamic> m, String key, String ctx) {
+  static int _requirePositiveId(
+    Map<String, dynamic> m,
+    String key,
+    String ctx,
+  ) {
     final val = _requireInt(m, key, ctx);
     if (val < 1) {
       throw BackupValidationException('$ctx.$key must be a positive integer.');
@@ -528,7 +561,9 @@ abstract final class BackupSerializer {
     final path = ctx == null ? key : '$ctx.$key';
     final val = m[key];
     if (val is! String) {
-      throw BackupValidationException('Field "$path" must be an ISO date string.');
+      throw BackupValidationException(
+        'Field "$path" must be an ISO date string.',
+      );
     }
     final parsed = DateTime.tryParse(val);
     if (parsed == null) {
