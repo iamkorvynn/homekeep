@@ -19,6 +19,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Contractor directory** — Providers by trade with phone/email, star ratings, favourites, search, and per-contractor visit history (cost, per-visit rating, linked item) ranked by blended rating.
 
+- **Warranty claim tracker** — Claims per item from draft → filed → in review → approved/denied/resolved, with claim numbers, amounts claimed vs approved, approval/recovery rates, and stale-claim follow-up nudges.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
