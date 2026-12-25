@@ -14,6 +14,8 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/saved_filter.dart';
+import '../data/saved_filter_repository.dart';
 import '../domain/logic/deep_stats_calculator.dart';
 import '../domain/models/backup_snapshot.dart';
 import '../domain/logic/csv_exporter.dart';
@@ -68,6 +70,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<SavedFilterRecord> _savedFilters = const [];
   // Deep stats derive from core streams; no extra subscription.
   List<BackupSnapshotRecord> _backupSnapshots = const [];
   List<ProjectRecord> _projects = const [];
@@ -202,6 +205,12 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchSavedFilters().listen((data) {
+        _savedFilters = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -233,6 +242,8 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<SavedFilterRecord> get savedFilters => _savedFilters;
+
   DeepStats get deepStats => DeepStatsCalculator.summarize(
     items: _items,
     activeTasks: activeTasks,
@@ -714,6 +725,11 @@ class HomeKeepController extends ChangeNotifier {
         return '';
     }
   }
+
+  Future<int> createSavedFilter(SavedFilterDraft draft) =>
+      repository.createSavedFilter(draft);
+
+  Future<void> deleteSavedFilter(int id) => repository.deleteSavedFilter(id);
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
