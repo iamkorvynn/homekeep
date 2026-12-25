@@ -444,6 +444,12 @@ void main() {
       await pumpFrames(tester);
       expect(controller.preferences.notificationsEnabled, isTrue);
 
+      await tester.scrollUntilVisible(
+        find.text('Import JSON backup'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await pumpFrames(tester);
       await tester.tap(find.text('Import JSON backup'));
       await pumpFrames(tester);
       await tester.enterText(find.byType(TextField), '{bad');
