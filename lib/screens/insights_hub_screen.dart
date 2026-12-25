@@ -8,6 +8,7 @@ import '../widgets/phosphor_shim.dart';
 import 'budgets_screen.dart';
 import 'claims_screen.dart';
 import 'contractors_screen.dart';
+import 'lifespan_screen.dart';
 
 /// Hub for the expansion modules: money, people, home systems, planning,
 /// and personalisation. Each entry shows a live count from real data.
@@ -57,6 +58,14 @@ class InsightsHubScreen extends StatelessWidget {
             onTap: () =>
                 Navigator.of(context)
                     .push(HomePageRoute(builder: (_) => const ClaimsScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.trendDown,
+            title: 'Lifespan & value',
+            subtitle:
+                '${controller.lifespanEstimates.length} items · value ${controller.formatMoney(controller.lifespanEstimates.fold(0.0, (s, e) => s + (e.currentValue ?? 0)))}',
+            onTap: () => Navigator.of(context)
+                .push(HomePageRoute(builder: (_) => const LifespanScreen())),
           ),
           // __HUB_ENTRIES__
         ],
