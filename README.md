@@ -47,6 +47,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **Saved filters** — Save any Items search/room/category/archived/sort combination under a name and re-apply it in one tap from filter chips; manage them in the Insights hub.
 
+- **Photo timeline** — Per-item and whole-home photo timelines grouped by month with captions, taken dates, span summary, gallery picker, detail view, and a photo strip on item detail. Photos stay on-device.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
