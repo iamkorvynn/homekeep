@@ -259,6 +259,43 @@ class _ItemsScreenState extends State<ItemsScreen> {
                     ],
                   ),
                 ),
+                SizedBox(
+                  height: 40,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: HomeTheme.screenPadding,
+                    ),
+                    children: [
+                      ActionChip(
+                        avatar: const PhosphorIcon(
+                          PhosphorIconsRegular.funnel,
+                          size: 16,
+                        ),
+                        label: const Text('Save filter'),
+                        onPressed: _saveCurrentFilter,
+                      ),
+                      const SizedBox(width: 8),
+                      for (final saved in controller.savedFilters) ...[
+                        InputChip(
+                          label: Text(saved.name),
+                          onPressed: () => _applySavedFilter(saved.id),
+                          onDeleted: () async {
+                            final ok = await confirmModuleDelete(
+                              context,
+                              title: 'Delete saved filter?',
+                              message: '"${saved.name}" will be removed.',
+                            );
+                            if (ok) {
+                              await controller.deleteSavedFilter(saved.id);
+                            }
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ],
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     HomeTheme.screenPadding,
