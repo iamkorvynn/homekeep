@@ -12,6 +12,7 @@ import 'lifespan_screen.dart';
 import 'consumables_screen.dart';
 import 'inspections_screen.dart';
 import 'meters_screen.dart';
+import 'safety_screen.dart';
 import 'seasonal_screen.dart';
 
 /// Hub for the expansion modules: money, people, home systems, planning,
@@ -103,6 +104,15 @@ class InsightsHubScreen extends StatelessWidget {
                 '${controller.inspections.length} inspections${controller.homeConditionIndex == null ? '' : ' · condition ${controller.homeConditionIndex!.toStringAsFixed(1)}/5'}',
             onTap: () => Navigator.of(context)
                 .push(HomePageRoute(builder: (_) => const InspectionsScreen())),
+          ),
+          HubEntry(
+            icon: PhosphorIconsRegular.shieldCheck,
+            title: 'Safety checks',
+            subtitle:
+                '${controller.safetyChecks.length} devices · ${controller.safetyAttentionCount} need attention',
+            onTap: () =>
+                Navigator.of(context)
+                    .push(HomePageRoute(builder: (_) => const SafetyScreen())),
           ),
           // __HUB_ENTRIES__
         ],
