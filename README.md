@@ -41,6 +41,8 @@ Offline-first home maintenance tracker built with Flutter, Material 3, and Drift
 
 - **CSV export & backup versioning** — RFC 4180 CSV for items, tasks, history, budgets, contractors, consumables, meters, projects, and safety checks; JSON backup format v2 with record-count manifest and full preferences (v1 still imports); labelled on-device snapshots with validated restore.
 
+- **Deep stats** — 12-month spend trend, year-over-year comparison, overdue-risk score, completion rate, average job cost, warranty-expiry horizon, category spend share, and top providers.
+
 ## Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4
