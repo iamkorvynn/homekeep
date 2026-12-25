@@ -18,7 +18,7 @@ import '../domain/models/service_type.dart';
 /// Reactive controller exposing derived HomeKeep state and mutations.
 class HomeKeepController extends ChangeNotifier {
   HomeKeepController(this.repository, {DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now {
+    : _clock = clock ?? DateTime.now {
     _subscribe();
   }
 
@@ -268,25 +268,23 @@ class HomeKeepController extends ChangeNotifier {
     double? cost,
     String? provider,
     String? notes,
-  }) =>
-      repository.completeTask(
-        taskId: taskId,
-        performedAt: performedAt,
-        cost: cost,
-        provider: provider,
-        notes: notes,
-      );
+  }) => repository.completeTask(
+    taskId: taskId,
+    performedAt: performedAt,
+    cost: cost,
+    provider: provider,
+    notes: notes,
+  );
 
   Future<int> skipTask({
     required int taskId,
     DateTime? performedAt,
     String? notes,
-  }) =>
-      repository.skipTask(
-        taskId: taskId,
-        performedAt: performedAt,
-        notes: notes,
-      );
+  }) => repository.skipTask(
+    taskId: taskId,
+    performedAt: performedAt,
+    notes: notes,
+  );
 
   Future<void> snoozeTask({required int taskId, required int days}) =>
       repository.snoozeTask(taskId: taskId, days: days);
@@ -326,6 +324,26 @@ class HomeKeepController extends ChangeNotifier {
 
   Future<void> completeOnboarding() =>
       _savePreferences(_preferences.copyWith(onboardingCompleted: true));
+
+  Future<void> setDigestEnabled(bool enabled) =>
+      _savePreferences(_preferences.copyWith(digestEnabled: enabled));
+
+  Future<void> setDigestHour(int hour) =>
+      _savePreferences(_preferences.copyWith(digestHour: hour.clamp(0, 23)));
+
+  Future<void> setQuietHours({required int startHour, required int endHour}) =>
+      _savePreferences(
+        _preferences.copyWith(
+          quietStartHour: startHour.clamp(0, 23),
+          quietEndHour: endHour.clamp(0, 23),
+        ),
+      );
+
+  Future<void> setReduceMotion(bool enabled) =>
+      _savePreferences(_preferences.copyWith(reduceMotion: enabled));
+
+  Future<void> setLargeText(bool enabled) =>
+      _savePreferences(_preferences.copyWith(largeText: enabled));
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
