@@ -14,6 +14,9 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/backup_snapshot.dart';
+import '../domain/logic/csv_exporter.dart';
+import '../data/backup_snapshot_repository.dart';
 import '../domain/models/project.dart';
 import '../domain/logic/project_calculator.dart';
 import '../data/project_repository.dart';
@@ -64,6 +67,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<BackupSnapshotRecord> _backupSnapshots = const [];
   List<ProjectRecord> _projects = const [];
   List<ProjectTaskRecord> _projectTasks = const [];
   List<ExpiringDocumentRecord> _expiringDocuments = const [];
@@ -190,6 +194,12 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchBackupSnapshots().listen((data) {
+        _backupSnapshots = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -221,6 +231,8 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<BackupSnapshotRecord> get backupSnapshots => _backupSnapshots;
+
   List<ProjectRecord> get projects => _projects;
   List<ProjectTaskRecord> get projectTasks => _projectTasks;
 
@@ -657,6 +669,41 @@ class HomeKeepController extends ChangeNotifier {
           .map((s) => s.budget.name)
           .toList(),
     );
+  }
+
+  Future<int> saveBackupSnapshot(String label) =>
+      repository.saveBackupSnapshot(label);
+
+  Future<void> restoreBackupSnapshot(int id) =>
+      repository.restoreBackupSnapshot(id);
+
+  Future<void> deleteBackupSnapshot(int id) =>
+      repository.deleteBackupSnapshot(id);
+
+  /// CSV export by data-set key for the export centre.
+  String exportCsv(String dataset) {
+    switch (dataset) {
+      case 'items':
+        return CsvExporter.itemsCsv(_items, _rooms);
+      case 'tasks':
+        return CsvExporter.tasksCsv(_tasks);
+      case 'serviceLogs':
+        return CsvExporter.serviceLogsCsv(_serviceLogs);
+      case 'budgets':
+        return CsvExporter.budgetsCsv(_budgets);
+      case 'contractors':
+        return CsvExporter.contractorsCsv(_contractors);
+      case 'consumables':
+        return CsvExporter.consumablesCsv(_consumables);
+      case 'meters':
+        return CsvExporter.meterReadingsCsv(_meterReadings);
+      case 'projects':
+        return CsvExporter.projectsCsv(_projects);
+      case 'safety':
+        return CsvExporter.safetyChecksCsv(_safetyChecks);
+      default:
+        return '';
+    }
   }
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
