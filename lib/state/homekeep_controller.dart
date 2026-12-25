@@ -14,6 +14,9 @@ import '../domain/models/due_status.dart';
 import '../domain/models/home_records.dart';
 import '../domain/models/item_category.dart';
 import '../domain/models/service_type.dart';
+import '../domain/models/seasonal_plan.dart';
+import '../domain/logic/seasonal_checklist.dart';
+import '../data/seasonal_repository.dart';
 import '../domain/logic/lifespan_calculator.dart';
 import '../domain/models/warranty_claim.dart';
 import '../domain/logic/claim_calculator.dart';
@@ -43,6 +46,7 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> _serviceLogs = const [];
   List<ItemDocumentRecord> _documents = const [];
   UserPreferences _preferences = const UserPreferences();
+  List<SeasonalPlanRecord> _seasonalPlans = const [];
   // Lifespan estimates derive from items; no extra stream needed.
   List<WarrantyClaimRecord> _claims = const [];
   List<ContractorRecord> _contractors = const [];
@@ -113,6 +117,12 @@ class HomeKeepController extends ChangeNotifier {
       }),
     );
     _subscriptions.add(
+      repository.watchSeasonalPlans().listen((data) {
+        _seasonalPlans = data;
+        notifyListeners();
+      }),
+    );
+    _subscriptions.add(
       repository.watchSettings().listen((data) {
         if (_pendingSettingsWrites == 0) {
           _preferences = data;
@@ -144,6 +154,8 @@ class HomeKeepController extends ChangeNotifier {
   List<ServiceLogRecord> get serviceLogs => _serviceLogs;
   List<ItemDocumentRecord> get documents => _documents;
   UserPreferences get preferences => _preferences;
+  List<SeasonalPlanRecord> get seasonalPlans => _seasonalPlans;
+
   List<LifespanEstimate> get lifespanEstimates =>
       LifespanCalculator.estimates(_items, now: now);
 
@@ -438,6 +450,14 @@ class HomeKeepController extends ChangeNotifier {
 
   Future<void> deleteWarrantyClaim(int id) =>
       repository.deleteWarrantyClaim(id);
+
+  Future<int> confirmSeasonalSuggestions({
+    required Season season,
+    required List<SeasonalSuggestion> selected,
+  }) =>
+      repository.confirmSeasonalSuggestions(season: season, selected: selected);
+
+  Future<void> deleteSeasonalPlan(int id) => repository.deleteSeasonalPlan(id);
 
   Future<String> exportBackupJson() => repository.exportBackupJson();
 
